@@ -40,7 +40,7 @@ public class SecurityConfig {
         return new SecurityFilter(tokenService, usuarioRepository, cookieService);
     }
 
-    // O filtro ja roda dentro do SecurityFilterChain; sem isto o Boot o registraria uma segunda vez.
+
     @Bean
     public FilterRegistrationBean<SecurityFilter> securityFilterRegistration(SecurityFilter filter) {
         FilterRegistrationBean<SecurityFilter> registration = new FilterRegistrationBean<>(filter);
@@ -52,7 +52,6 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(HttpSecurity http, SecurityFilter securityFilter) throws Exception {
 
         return http
-                // CSRF desligado: a API e stateless e o cookie do JWT usa SameSite=Strict (ver SecurityProperties).
                 .csrf(AbstractHttpConfigurer::disable)
                 .cors(cors -> cors.configurationSource(corsConfigurationSource()))
                 .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
@@ -64,7 +63,7 @@ public class SecurityConfig {
                     req.requestMatchers(HttpMethod.POST, "/api/usuarios/login", "/api/usuarios", "/api/usuarios/logout").permitAll();
                     req.requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/api-docs", "/api-docs/**").permitAll();
 
-                    // somente ADMIN (a ordem importa: a primeira regra que casa vence)
+                    // somente ADMIN
                     req.requestMatchers("/api/admin/**").hasRole(ADMIN);
                     req.requestMatchers(HttpMethod.PATCH, "/api/agendamentos/*/concluir").hasRole(ADMIN);
                     req.requestMatchers(HttpMethod.GET, "/api/agendamentos/verificar-dependencia").hasRole(ADMIN);

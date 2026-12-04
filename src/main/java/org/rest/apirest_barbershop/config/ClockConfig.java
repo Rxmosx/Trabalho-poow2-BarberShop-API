@@ -5,7 +5,6 @@ import org.springframework.context.annotation.Configuration;
 
 import java.time.Clock;
 
-/** Relogio injetavel: permite testar regras de "horario no passado" sem depender da hora real. */
 @Configuration
 public class ClockConfig {
 

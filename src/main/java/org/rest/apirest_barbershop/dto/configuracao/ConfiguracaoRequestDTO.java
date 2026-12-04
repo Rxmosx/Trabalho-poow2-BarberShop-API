@@ -17,7 +17,7 @@ public record ConfiguracaoRequestDTO(
         @Schema(example = "#1A1A1A")
         @NotBlank(message = "A cor principal é obrigatória")
         @Pattern(regexp = "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
-                message = "A cor deve estar no formato hexadecimal, ex.: #1A1A1A")
+                message = "A cor deve estar no formato hexadecimal, ex: #1A1A1A")
         String corPrincipal,
 
         @NotBlank(message = "A tipografia é obrigatória")

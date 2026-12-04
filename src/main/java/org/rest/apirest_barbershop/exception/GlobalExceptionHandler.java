@@ -26,26 +26,18 @@ import java.time.LocalDateTime;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-/**
- * Traduz excecoes em respostas HTTP com o mesmo formato. Qualquer excecao do Spring MVC
- * que nao esteja mapeada aqui cairia no fallback de 500, entao os erros de cliente
- * (400, 404, 405, 415) sao tratados um a um.
- */
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
     private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
-    // ---- 400 -----------------------------------------------------------------
-
-    // corpo da requisicao invalido (@Valid nos DTOs de entrada)
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ErroValidacaoDTO> handleValidacao(
             MethodArgumentNotValidException ex, HttpServletRequest request) {
 
         Map<String, String> campos = new LinkedHashMap<>();
         for (FieldError erro : ex.getBindingResult().getFieldErrors()) {
-            campos.putIfAbsent(erro.getField(), erro.getDefaultMessage());
+            campos.put(erro.getField(), erro.getDefaultMessage());
         }
 
         ErroValidacaoDTO body = new ErroValidacaoDTO(
@@ -58,7 +50,7 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(body);
     }
 
-    // JSON malformado ou com tipo errado (ex.: "valor": "abc")
+    // JSON malformado ou com tipo errado
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<ErroResponseDTO> handleCorpoIlegivel(
             HttpMessageNotReadableException ex, HttpServletRequest request) {
@@ -86,7 +78,7 @@ public class GlobalExceptionHandler {
         return montarResposta(HttpStatus.BAD_REQUEST, ex.getMessage(), request);
     }
 
-    // ---- 401 / 403 -------------------------------------------------------------
+    // ---- 401 / 403 ----
 
     @ExceptionHandler(CredenciaisInvalidasException.class)
     public ResponseEntity<ErroResponseDTO> handleCredenciaisInvalidas(
@@ -94,7 +86,6 @@ public class GlobalExceptionHandler {
         return montarResposta(HttpStatus.UNAUTHORIZED, ex.getMessage(), request);
     }
 
-    // chegam aqui via SecurityFailureHandler (entry point e access denied handler)
     @ExceptionHandler(AuthenticationException.class)
     public ResponseEntity<ErroResponseDTO> handleNaoAutenticado(
             AuthenticationException ex, HttpServletRequest request) {
@@ -118,7 +109,6 @@ public class GlobalExceptionHandler {
         return montarResposta(HttpStatus.NOT_FOUND, ex.getMessage(), request);
     }
 
-    // rota que nao existe
     @ExceptionHandler(NoResourceFoundException.class)
     public ResponseEntity<ErroResponseDTO> handleRotaInexistente(
             NoResourceFoundException ex, HttpServletRequest request) {
@@ -146,7 +136,7 @@ public class GlobalExceptionHandler {
         return montarResposta(HttpStatus.CONFLICT, ex.getMessage(), request);
     }
 
-    // FK, unique ou not null violados no banco (ex.: excluir servico que tem agendamentos)
+    // FK, unique ou not null violados no banco
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<ErroResponseDTO> handleIntegridade(
             DataIntegrityViolationException ex, HttpServletRequest request) {

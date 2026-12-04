@@ -24,7 +24,7 @@ public class Usuario implements UserDetails {
     @Column(name = "id_usuario")
     private Long idUsuario;
 
-    /** Identificador publico: o id sequencial nunca sai da API. */
+    /** Identificador publico */
     @UuidGenerator
     @Column(nullable = false, updatable = false, unique = true)
     private UUID uuid;
@@ -45,7 +45,6 @@ public class Usuario implements UserDetails {
     @Column(nullable = false, length = 20)
     private Role role;
 
-    /** @param senhaCodificada senha ja codificada (BCrypt); nunca o texto puro. */
     public Usuario(String nome, String email, String senhaCodificada, Role role) {
         this.nome = nome;
         this.email = email;
@@ -57,7 +56,7 @@ public class Usuario implements UserDetails {
         return role == Role.ADMIN;
     }
 
-    // ---- UserDetails ------------------------------------------------------
+    // ---- UserDetails ----
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {

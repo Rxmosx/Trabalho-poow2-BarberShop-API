@@ -8,10 +8,10 @@ import java.util.UUID;
 
 @Schema(description = "Agendamento de um servico")
 public record AgendamentoResponseDTO(
-        @Schema(description = "Mantido por compatibilidade; use uuidAgendamento nas chamadas",
+        @Schema(description = "Usar uuidAgendamento nas chamadas",
                 deprecated = true)
         Long idAgendamento,
-        @Schema(description = "Identificador público, usado em /api/agendamentos/{uuid}")
+        @Schema(description = "Identificador público")
         UUID uuidAgendamento,
         String nomeCliente,
         String nomeServico,

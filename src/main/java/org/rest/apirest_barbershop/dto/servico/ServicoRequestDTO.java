@@ -20,13 +20,13 @@ public record ServicoRequestDTO(
         @Schema(example = "45.00")
         @NotNull(message = "O valor é obrigatório")
         @Positive(message = "O valor deve ser maior que zero")
-        @Digits(integer = 8, fraction = 2, message = "O valor aceita no máximo 2 casas decimais")
+        @Digits(integer = 4, fraction = 2, message = "O valor aceita no máximo 2 casas decimais")
         BigDecimal valor,
 
         @Schema(description = "Duração em minutos", example = "30")
         @NotNull(message = "A duração é obrigatória")
         @Min(value = 5, message = "A duração mínima é de 5 minutos")
-        @Max(value = 480, message = "A duração máxima é de 480 minutos")
+        @Max(value = 120, message = "A duração máxima é de 120 minutos")
         Integer duracao
 ) {
 }

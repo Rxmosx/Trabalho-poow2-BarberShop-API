@@ -6,7 +6,7 @@ import org.rest.apirest_barbershop.model.Usuario;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Agrega, numa chamada so, os dados que a tela inicial precisa. */
+/** Em uma chamada só, os dados que a tela inicial precisa. */
 @Service
 @RequiredArgsConstructor
 public class HomeService {

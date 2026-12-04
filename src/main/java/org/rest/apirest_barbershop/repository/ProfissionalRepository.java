@@ -1,5 +1,6 @@
 package org.rest.apirest_barbershop.repository;
 
+import org.rest.apirest_barbershop.exception.RecursoNaoEncontradoException;
 import org.rest.apirest_barbershop.dto.profissional.ProfissionalResponseDTO;
 import org.rest.apirest_barbershop.model.Profissional;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -28,4 +29,16 @@ public interface ProfissionalRepository extends JpaRepository<Profissional, Long
             GROUP BY f.idProfissional, f.nome, f.descricao, f.ativo
             """)
     Optional<ProfissionalResponseDTO> buscarComTotalDeAgendamentos(@Param("id") Long id);
+
+    default Profissional buscarPorId(Long id) {
+        return findById(id).orElseThrow(() -> naoEncontrado(id));
+    }
+
+    default ProfissionalResponseDTO buscarResumoPorId(Long id) {
+        return buscarComTotalDeAgendamentos(id).orElseThrow(() -> naoEncontrado(id));
+    }
+
+    private static RecursoNaoEncontradoException naoEncontrado(Long id) {
+        return new RecursoNaoEncontradoException("Profissional não encontrado com ID: " + id);
+    }
 }

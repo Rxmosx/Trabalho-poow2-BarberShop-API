@@ -24,8 +24,10 @@ public class DashboardService {
     public DashboardResponseDTO gerarDashboard() {
         BigDecimal faturamentoTotal = agendamentoRepository.somarFaturamento(StatusAgendamento.CONCLUIDO);
         long totalServicos = agendamentoRepository.contarPorStatus(StatusAgendamento.CONCLUIDO);
+
         List<DesempenhoProfissionalDTO> desempenho =
                 agendamentoRepository.desempenhoPorProfissional(StatusAgendamento.CONCLUIDO);
+
         List<MixServicoDTO> mix = agendamentoRepository.mixDeServicos(StatusAgendamento.CONCLUIDO);
 
         return new DashboardResponseDTO(
@@ -45,8 +47,8 @@ public class DashboardService {
         return faturamento.divide(BigDecimal.valueOf(totalServicos), 2, RoundingMode.HALF_UP);
     }
 
-    // Minimo de 1 para o front poder dividir por este valor ao desenhar barras proporcionais.
     private BigDecimal calcularFaturamentoMaximo(List<DesempenhoProfissionalDTO> desempenho) {
+
         return desempenho.stream()
                 .map(DesempenhoProfissionalDTO::faturamento)
                 .max(BigDecimal::compareTo)

@@ -1,5 +1,6 @@
 package org.rest.apirest_barbershop.repository;
 
+import org.rest.apirest_barbershop.exception.RecursoNaoEncontradoException;
 import org.rest.apirest_barbershop.dto.usuario.UsuarioResponseDTO;
 import org.rest.apirest_barbershop.model.Role;
 import org.rest.apirest_barbershop.model.StatusAgendamento;
@@ -19,6 +20,11 @@ public interface UsuarioRepository extends JpaRepository<Usuario, Long> {
     Optional<Usuario> findByUuid(UUID uuid);
 
     boolean existsByEmail(String email);
+
+    default Usuario buscarPorUuid(UUID uuid) {
+        return findByUuid(uuid)
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Usuário não encontrado"));
+    }
 
     @Query("""
             SELECT new org.rest.apirest_barbershop.dto.usuario.UsuarioResponseDTO(

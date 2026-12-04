@@ -19,7 +19,6 @@ public record UsuarioCadastroRequestDTO(
         @Size(max = 40, message = "O e-mail deve ter no máximo 40 caracteres")
         String email,
 
-        // 72 bytes e o limite do BCrypt: acima disso a senha seria silenciosamente truncada.
         @Schema(example = "senhaSegura123", minLength = 8, maxLength = 72)
         @NotBlank(message = "A senha é obrigatória")
         @Size(min = 8, max = 72, message = "A senha deve ter entre 8 e 72 caracteres")

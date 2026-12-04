@@ -23,7 +23,6 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/admin")
 @RequiredArgsConstructor
-@Tag(name = "Administração", description = "Somente ADMIN")
 public class AdminController {
 
     private final UsuarioService usuarioService;

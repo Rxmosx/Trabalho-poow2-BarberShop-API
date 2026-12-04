@@ -1,5 +1,6 @@
 package org.rest.apirest_barbershop.repository;
 
+import org.rest.apirest_barbershop.exception.RecursoNaoEncontradoException;
 import org.rest.apirest_barbershop.dto.dashboard.DesempenhoProfissionalDTO;
 import org.rest.apirest_barbershop.dto.dashboard.MixServicoDTO;
 import org.rest.apirest_barbershop.model.Agendamento;
@@ -18,10 +19,14 @@ import java.util.UUID;
 
 public interface AgendamentoRepository extends JpaRepository<Agendamento, Long> {
 
-    // As consultas com @EntityGraph carregam cliente, servico e profissional de uma vez (evita N+1):
-    // o AgendamentoResponseDTO le as tres relacoes de cada linha.
+    // As consultas com @EntityGraph carregam cliente, servico e profissional de uma vez
     @EntityGraph(attributePaths = {"cliente", "servico", "profissional"})
     Optional<Agendamento> findByUuid(UUID uuid);
+
+    default Agendamento buscarPorUuid(UUID uuid) {
+        return findByUuid(uuid)
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Agendamento não encontrado: " + uuid));
+    }
 
     @EntityGraph(attributePaths = {"cliente", "servico", "profissional"})
     List<Agendamento> findByCliente_IdUsuarioOrderByHorarioDesc(Long idCliente);
@@ -34,8 +39,7 @@ public interface AgendamentoRepository extends JpaRepository<Agendamento, Long> 
     boolean existsByServico_IdServicoAndStatus(Long idServico, StatusAgendamento status);
 
     /**
-     * Agendamentos do profissional que comecam no intervalo [inicio, fim). Usa faixa em vez de
-     * CAST(horario AS date) para aproveitar o indice (id_profissional, horario).
+     * Agendamentos do profissional que comecam no intervalo [inicio, fim].
      */
     @Query("""
             SELECT a FROM Agendamento a JOIN FETCH a.servico

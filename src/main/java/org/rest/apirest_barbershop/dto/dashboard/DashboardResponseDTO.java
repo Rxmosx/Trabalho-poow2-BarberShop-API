@@ -10,7 +10,7 @@ public record DashboardResponseDTO(
         BigDecimal faturamentoTotal,
         Long totalServicos,
         BigDecimal ticketMedio,
-        @Schema(description = "Maior faturamento entre os profissionais (minimo 1), base para escalar graficos")
+        @Schema(description = "Maior faturamento entre os profissionais (minimo 1)")
         BigDecimal faturamentoMaximo,
         List<DesempenhoProfissionalDTO> desempenhoProfissionais,
         List<MixServicoDTO> mixServicos

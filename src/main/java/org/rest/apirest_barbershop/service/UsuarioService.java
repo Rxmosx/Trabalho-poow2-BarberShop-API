@@ -5,7 +5,6 @@ import org.rest.apirest_barbershop.dto.usuario.UsuarioCadastroRequestDTO;
 import org.rest.apirest_barbershop.dto.usuario.UsuarioResponseDTO;
 import org.rest.apirest_barbershop.exception.AcessoNegadoException;
 import org.rest.apirest_barbershop.exception.ConflitoException;
-import org.rest.apirest_barbershop.exception.RecursoNaoEncontradoException;
 import org.rest.apirest_barbershop.model.Role;
 import org.rest.apirest_barbershop.model.StatusAgendamento;
 import org.rest.apirest_barbershop.model.Usuario;
@@ -36,6 +35,7 @@ public class UsuarioService {
         Usuario usuario = new Usuario(dto.nome(), dto.email(), passwordEncoder.encode(dto.senha()), Role.CLIENTE);
         try {
             return UsuarioResponseDTO.fromEntity(repository.saveAndFlush(usuario));
+
         } catch (DataIntegrityViolationException e) {
             // duas requisicoes simultaneas passaram pelo existsByEmail; a constraint unique decide
             throw new ConflitoException(MSG_EMAIL_DUPLICADO);
@@ -48,9 +48,7 @@ public class UsuarioService {
         if (!solicitante.isAdmin() && !solicitante.getUuid().equals(uuid)) {
             throw new AcessoNegadoException("Você só pode consultar o seu próprio cadastro.");
         }
-        return repository.findByUuid(uuid)
-                .map(UsuarioResponseDTO::fromEntity)
-                .orElseThrow(() -> new RecursoNaoEncontradoException("Usuário não encontrado"));
+        return UsuarioResponseDTO.fromEntity(repository.buscarPorUuid(uuid));
     }
 
     @Transactional(readOnly = true)

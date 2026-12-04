@@ -7,7 +7,7 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 
-/** Ensina o Spring Security a carregar o usuario pelo e-mail; usado pelo AuthenticationManager. */
+
 @Service
 @RequiredArgsConstructor
 public class UsuarioDetailsService implements UserDetailsService {

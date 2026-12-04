@@ -52,6 +52,7 @@ public class AgendamentoController {
     public ResponseEntity<AgendamentoResponseDTO> criar(@RequestBody @Valid AgendamentoRequestDTO dto,
                                                         @AuthenticationPrincipal Usuario usuario) {
         AgendamentoResponseDTO criado = agendamentoService.criar(usuario, dto);
+
         URI location = ServletUriComponentsBuilder.fromCurrentRequest()
                 .path("/{uuid}").buildAndExpand(criado.uuidAgendamento()).toUri();
         return ResponseEntity.created(location).body(criado);

@@ -8,8 +8,8 @@ import java.time.LocalDateTime;
 public record ErroResponseDTO(
         @Schema(example = "404") int status,
         @Schema(example = "Not Found") String erro,
-        @Schema(example = "Serviço não encontrado com ID: 99") String message,
-        @Schema(example = "/api/servicos/99") String path,
+        @Schema(example = "Serviço não encontrado com ID: 57") String message,
+        @Schema(example = "/api/servicos/57") String path,
         LocalDateTime timestamp
 ) {
 }

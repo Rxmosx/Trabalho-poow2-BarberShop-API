@@ -64,7 +64,7 @@ public class Agendamento {
         return cliente.getIdUsuario().equals(usuario.getIdUsuario());
     }
 
-    /** Janelas [inicio, fim) que se tocam ocupam o mesmo profissional ao mesmo tempo. */
+    /** Janelas [inicio, fim] que se tocam ocupam o mesmo profissional ao mesmo tempo. */
     public boolean conflitaCom(LocalDateTime inicio, LocalDateTime fim) {
         return horario.isBefore(fim) && getTermino().isAfter(inicio);
     }

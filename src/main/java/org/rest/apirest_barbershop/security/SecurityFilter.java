@@ -19,8 +19,7 @@ import java.util.Optional;
 
 /**
  * Le o JWT (cookie HttpOnly ou header Authorization: Bearer) e, se for valido e o usuario
- * estiver ativo, autentica a requisicao. Sem token valido a requisicao segue anonima e o
- * SecurityFilterChain decide se o recurso exige autenticacao.
+ * estiver ativo, autentica a requisicao.
  */
 @RequiredArgsConstructor
 public class SecurityFilter extends OncePerRequestFilter {

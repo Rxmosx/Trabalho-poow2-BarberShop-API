@@ -11,7 +11,7 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.stereotype.Service;
 
-/** Login: confere as credenciais no Spring Security e emite o JWT. */
+
 @Service
 @RequiredArgsConstructor
 public class AutenticacaoService {
@@ -21,14 +21,17 @@ public class AutenticacaoService {
 
     public LoginResultado autenticar(LoginRequestDTO dto) {
         Usuario usuario;
+
         try {
             var autenticacao = authenticationManager.authenticate(
                     new UsernamePasswordAuthenticationToken(dto.email(), dto.senha()));
             usuario = (Usuario) autenticacao.getPrincipal();
+
         } catch (AuthenticationException e) {
-            // Mesma mensagem para e-mail inexistente, senha errada e conta inativa: nao revela qual foi.
+            // Mesma mensagem para e-mail inexistente, senha errada
             throw new CredenciaisInvalidasException("E-mail ou senha inválidos");
         }
+
         return new LoginResultado(tokenService.gerarToken(usuario), UsuarioResponseDTO.fromEntity(usuario));
     }
 }

@@ -12,11 +12,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
-/**
- * Cria o primeiro ADMIN a partir de ADMIN_EMAIL / ADMIN_PASSWORD. Sem isso nao ha como
- * chegar em /api/admin/**, ja que o cadastro publico so cria clientes. A senha vem do
- * ambiente: nunca fica em migration nem no repositorio. Sem as variaveis, nada acontece.
- */
+
 @Component
 @RequiredArgsConstructor
 public class AdminInicializador implements ApplicationRunner {
@@ -35,12 +31,13 @@ public class AdminInicializador implements ApplicationRunner {
             return; // nao configurado: nenhum admin e criado
         }
         if (admin.password().length() < SENHA_MINIMA) {
-            throw new IllegalStateException("app.admin.password (ADMIN_PASSWORD) deve ter ao menos "
+            throw new IllegalStateException("ADMIN_PASSWORD deve ter ao menos "
                     + SENHA_MINIMA + " caracteres");
         }
         if (repository.existsByEmail(admin.email())) {
             return;
         }
+
         repository.save(new Usuario(admin.nome(), admin.email(), passwordEncoder.encode(admin.password()), Role.ADMIN));
         log.info("Usuario ADMIN '{}' criado a partir da configuracao app.admin.*", admin.email());
     }

@@ -14,7 +14,7 @@ import org.springframework.stereotype.Service;
 import java.time.Instant;
 import java.util.Optional;
 
-/** Gera e valida JWT. Nao conhece HTTP, cookies nem a camada web. */
+
 @Service
 public class TokenService {
 
@@ -28,9 +28,10 @@ public class TokenService {
     public TokenService(SecurityProperties properties) {
         this.config = properties.token();
         if (config.secret().length() < TAMANHO_MINIMO_SEGREDO) {
-            log.warn("JWT_SECRET tem menos de {} caracteres; use um segredo aleatorio mais longo em producao.",
+            log.warn("JWT_SECRET tem menos de {} caracteres",
                     TAMANHO_MINIMO_SEGREDO);
         }
+
         this.algoritmo = Algorithm.HMAC256(config.secret());
         this.verificador = JWT.require(algoritmo).withIssuer(config.issuer()).build();
     }
@@ -43,12 +44,13 @@ public class TokenService {
                     .withClaim("uuid", usuario.getUuid().toString())
                     .withExpiresAt(Instant.now().plus(config.expiration()))
                     .sign(algoritmo);
+
         } catch (JWTCreationException exception) {
             throw new IllegalStateException("Erro ao gerar token JWT", exception);
         }
     }
 
-    /** @return o e-mail (subject) do token, ou vazio se ele for invalido ou estiver expirado. */
+    
     public Optional<String> validarToken(String tokenJWT) {
         try {
             return Optional.ofNullable(verificador.verify(tokenJWT).getSubject());

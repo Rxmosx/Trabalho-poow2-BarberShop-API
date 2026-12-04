@@ -4,7 +4,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseCookie;
 import org.springframework.stereotype.Component;
 
-/** Monta o cookie HttpOnly que carrega o JWT. Fica fora do TokenService: cookie e detalhe de HTTP. */
+/** Monta o cookie HttpOnly que carrega o JWT. */
 @Component
 @RequiredArgsConstructor
 public class AuthCookieService {
