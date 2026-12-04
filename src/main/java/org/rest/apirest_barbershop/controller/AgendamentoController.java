@@ -49,23 +49,23 @@ public class AgendamentoController {
     @ApiResponse(responseCode = "422", description = "Regra de negócio violada (passado, fora da grade, serviço/profissional inativo)",
             content = @Content(schema = @Schema(implementation = ErroResponseDTO.class)))
     @PostMapping
-    public ResponseEntity<AgendamentoResponseDTO> criarAgendamento(@RequestBody @Valid AgendamentoRequestDTO dto,
-                                                                   @AuthenticationPrincipal Usuario usuario) {
-        AgendamentoResponseDTO criado = agendamentoService.criarAgendamento(usuario, dto);
+    public ResponseEntity<AgendamentoResponseDTO> criar(@RequestBody @Valid AgendamentoRequestDTO dto,
+                                                        @AuthenticationPrincipal Usuario usuario) {
+        AgendamentoResponseDTO criado = agendamentoService.criar(usuario, dto);
         URI location = ServletUriComponentsBuilder.fromCurrentRequest()
-                .path("/{uuid}").buildAndExpand(criado.uuid_agendamento()).toUri();
+                .path("/{uuid}").buildAndExpand(criado.uuidAgendamento()).toUri();
         return ResponseEntity.created(location).body(criado);
     }
 
     @Operation(summary = "Lista agendamentos",
-            description = "Cliente: sempre os próprios. ADMIN: todos, ou os de um cliente se `usuarioUuid` for informado.")
+            description = "Cliente: sempre os próprios. ADMIN: todos, ou os de um cliente se `clienteUuid` for informado.")
     @ApiResponse(responseCode = "200", description = "Lista de agendamentos, do mais recente para o mais antigo")
     @GetMapping
     public ResponseEntity<List<AgendamentoResponseDTO>> listar(
             @Parameter(description = "uuid do cliente (apenas ADMIN; ignorado para clientes)")
-            @RequestParam(name = "usuarioUuid", required = false) UUID usuarioUuid,
+            @RequestParam(name = "clienteUuid", required = false) UUID clienteUuid,
             @AuthenticationPrincipal Usuario usuario) {
-        return ResponseEntity.ok(agendamentoService.listar(usuario, usuarioUuid));
+        return ResponseEntity.ok(agendamentoService.listar(usuario, clienteUuid));
     }
 
     @Operation(summary = "Busca um agendamento pelo uuid")
@@ -101,8 +101,8 @@ public class AgendamentoController {
     @ApiResponse(responseCode = "200", description = "Sem agendamentos vinculados")
     @ApiResponse(responseCode = "409", description = "Existem agendamentos vinculados")
     @GetMapping("/verificar-dependencia")
-    public ResponseEntity<Map<String, String>> checarDependencia(@RequestParam Long id, @RequestParam String tipo) {
-        if (agendamentoService.possuiAgendamentos(id, tipo)) {
+    public ResponseEntity<Map<String, String>> verificarDependencia(@RequestParam Long id, @RequestParam String tipo) {
+        if (agendamentoService.possuiAgendamentosConfirmados(id, tipo)) {
             return ResponseEntity.status(HttpStatus.CONFLICT)
                     .body(Map.of(
                             "status", "bloqueado",
@@ -122,9 +122,9 @@ public class AgendamentoController {
     @ApiResponse(responseCode = "422", description = "O agendamento não está Confirmado",
             content = @Content(schema = @Schema(implementation = ErroResponseDTO.class)))
     @DeleteMapping("/{uuid}")
-    public ResponseEntity<Void> cancelarAgendamento(@PathVariable UUID uuid,
-                                                    @AuthenticationPrincipal Usuario usuario) {
-        agendamentoService.cancelarAgendamento(uuid, usuario);
+    public ResponseEntity<Void> cancelar(@PathVariable UUID uuid,
+                                         @AuthenticationPrincipal Usuario usuario) {
+        agendamentoService.cancelar(uuid, usuario);
         return ResponseEntity.noContent().build();
     }
 
@@ -136,8 +136,8 @@ public class AgendamentoController {
     @ApiResponse(responseCode = "422", description = "O agendamento não está Confirmado",
             content = @Content(schema = @Schema(implementation = ErroResponseDTO.class)))
     @PatchMapping("/{uuid}/concluir")
-    public ResponseEntity<Void> concluirAgendamento(@PathVariable UUID uuid) {
-        agendamentoService.concluirAgendamento(uuid);
+    public ResponseEntity<Void> concluir(@PathVariable UUID uuid) {
+        agendamentoService.concluir(uuid);
         return ResponseEntity.noContent().build();
     }
 }

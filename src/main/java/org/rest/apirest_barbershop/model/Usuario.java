@@ -29,7 +29,7 @@ public class Usuario implements UserDetails {
     @Column(nullable = false, updatable = false, unique = true)
     private UUID uuid;
 
-    @Column(name = "nome_usuario", nullable = false, length = 30)
+    @Column(name = "nome", nullable = false, length = 30)
     private String nome;
 
     @Column(name = "email", nullable = false, unique = true, length = 40)

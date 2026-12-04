@@ -10,9 +10,9 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.rest.apirest_barbershop.dto.erro.ErroResponseDTO;
 import org.rest.apirest_barbershop.dto.erro.ErroValidacaoDTO;
-import org.rest.apirest_barbershop.dto.funcionario.FuncionarioRequestDTO;
-import org.rest.apirest_barbershop.dto.funcionario.FuncionarioResponseDTO;
-import org.rest.apirest_barbershop.service.FuncionarioService;
+import org.rest.apirest_barbershop.dto.profissional.ProfissionalRequestDTO;
+import org.rest.apirest_barbershop.dto.profissional.ProfissionalResponseDTO;
+import org.rest.apirest_barbershop.service.ProfissionalService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
@@ -24,14 +24,14 @@ import java.util.List;
 @RequestMapping("/api/profissionais")
 @RequiredArgsConstructor
 @Tag(name = "Profissionais", description = "Profissionais da barbearia. Leitura para qualquer usuário logado; escrita só para ADMIN.")
-public class FuncionarioController {
+public class ProfissionalController {
 
-    private final FuncionarioService service;
+    private final ProfissionalService service;
 
     @Operation(summary = "Lista os profissionais")
     @ApiResponse(responseCode = "200", description = "Lista de profissionais")
     @GetMapping
-    public ResponseEntity<List<FuncionarioResponseDTO>> listar() {
+    public ResponseEntity<List<ProfissionalResponseDTO>> listar() {
         return ResponseEntity.ok(service.listar());
     }
 
@@ -40,7 +40,7 @@ public class FuncionarioController {
     @ApiResponse(responseCode = "404", description = "Profissional não encontrado",
             content = @Content(schema = @Schema(implementation = ErroResponseDTO.class)))
     @GetMapping("/{id}")
-    public ResponseEntity<FuncionarioResponseDTO> buscarPorId(@Parameter(description = "Id do profissional") @PathVariable Long id) {
+    public ResponseEntity<ProfissionalResponseDTO> buscarPorId(@Parameter(description = "Id do profissional") @PathVariable Long id) {
         return ResponseEntity.ok(service.buscarPorId(id));
     }
 
@@ -49,10 +49,10 @@ public class FuncionarioController {
     @ApiResponse(responseCode = "400", description = "Dados inválidos",
             content = @Content(schema = @Schema(implementation = ErroValidacaoDTO.class)))
     @PostMapping
-    public ResponseEntity<FuncionarioResponseDTO> criar(@RequestBody @Valid FuncionarioRequestDTO dto) {
-        FuncionarioResponseDTO salvo = service.inserir(dto);
+    public ResponseEntity<ProfissionalResponseDTO> criar(@RequestBody @Valid ProfissionalRequestDTO dto) {
+        ProfissionalResponseDTO salvo = service.criar(dto);
         URI location = ServletUriComponentsBuilder.fromCurrentRequest()
-                .path("/{id}").buildAndExpand(salvo.idFuncionario()).toUri();
+                .path("/{id}").buildAndExpand(salvo.idProfissional()).toUri();
         return ResponseEntity.created(location).body(salvo);
     }
 
@@ -64,8 +64,8 @@ public class FuncionarioController {
     @ApiResponse(responseCode = "404", description = "Profissional não encontrado",
             content = @Content(schema = @Schema(implementation = ErroResponseDTO.class)))
     @PutMapping("/{id}")
-    public ResponseEntity<FuncionarioResponseDTO> atualizar(@PathVariable Long id,
-                                                        @RequestBody @Valid FuncionarioRequestDTO dto) {
+    public ResponseEntity<ProfissionalResponseDTO> atualizar(@PathVariable Long id,
+                                                             @RequestBody @Valid ProfissionalRequestDTO dto) {
         return ResponseEntity.ok(service.atualizar(id, dto));
     }
 

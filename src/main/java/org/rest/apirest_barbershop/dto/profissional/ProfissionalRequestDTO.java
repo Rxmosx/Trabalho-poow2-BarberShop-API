@@ -1,11 +1,11 @@
-package org.rest.apirest_barbershop.dto.funcionario;
+package org.rest.apirest_barbershop.dto.profissional;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
 @Schema(description = "Dados para criar ou substituir um profissional")
-public record FuncionarioRequestDTO(
+public record ProfissionalRequestDTO(
 
         @Schema(example = "Carlos Silva")
         @NotBlank(message = "O nome é obrigatório")

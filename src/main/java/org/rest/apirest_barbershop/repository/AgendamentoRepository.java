@@ -1,7 +1,7 @@
 package org.rest.apirest_barbershop.repository;
 
-import org.rest.apirest_barbershop.dto.sistema.DesempenhoProfissionalDTO;
-import org.rest.apirest_barbershop.dto.sistema.MixServicoDTO;
+import org.rest.apirest_barbershop.dto.dashboard.DesempenhoProfissionalDTO;
+import org.rest.apirest_barbershop.dto.dashboard.MixServicoDTO;
 import org.rest.apirest_barbershop.model.Agendamento;
 import org.rest.apirest_barbershop.model.StatusAgendamento;
 import org.springframework.data.jpa.repository.EntityGraph;
@@ -29,17 +29,17 @@ public interface AgendamentoRepository extends JpaRepository<Agendamento, Long> 
     @EntityGraph(attributePaths = {"cliente", "servico", "profissional"})
     List<Agendamento> findAllByOrderByHorarioDesc();
 
-    boolean existsByProfissional_IdFuncionarioAndStatus(Long idFuncionario, StatusAgendamento status);
+    boolean existsByProfissional_IdProfissionalAndStatus(Long idProfissional, StatusAgendamento status);
 
     boolean existsByServico_IdServicoAndStatus(Long idServico, StatusAgendamento status);
 
     /**
      * Agendamentos do profissional que comecam no intervalo [inicio, fim). Usa faixa em vez de
-     * CAST(horario AS date) para aproveitar o indice (id_pro, horario).
+     * CAST(horario AS date) para aproveitar o indice (id_profissional, horario).
      */
     @Query("""
             SELECT a FROM Agendamento a JOIN FETCH a.servico
-            WHERE a.profissional.idFuncionario = :idPro
+            WHERE a.profissional.idProfissional = :idPro
               AND a.horario >= :inicio AND a.horario < :fim
               AND a.status IN :status
             ORDER BY a.horario
@@ -58,17 +58,17 @@ public interface AgendamentoRepository extends JpaRepository<Agendamento, Long> 
     long contarPorStatus(@Param("status") StatusAgendamento status);
 
     @Query("""
-            SELECT new org.rest.apirest_barbershop.dto.sistema.DesempenhoProfissionalDTO(
-                       p.idFuncionario, p.nome, COUNT(a), SUM(s.valor))
+            SELECT new org.rest.apirest_barbershop.dto.dashboard.DesempenhoProfissionalDTO(
+                       p.idProfissional, p.nome, COUNT(a), SUM(s.valor))
             FROM Agendamento a JOIN a.profissional p JOIN a.servico s
             WHERE a.status = :status
-            GROUP BY p.idFuncionario, p.nome
+            GROUP BY p.idProfissional, p.nome
             ORDER BY SUM(s.valor) DESC
             """)
     List<DesempenhoProfissionalDTO> desempenhoPorProfissional(@Param("status") StatusAgendamento status);
 
     @Query("""
-            SELECT new org.rest.apirest_barbershop.dto.sistema.MixServicoDTO(s.nome, COUNT(a))
+            SELECT new org.rest.apirest_barbershop.dto.dashboard.MixServicoDTO(s.nome, COUNT(a))
             FROM Agendamento a JOIN a.servico s
             WHERE a.status = :status
             GROUP BY s.idServico, s.nome

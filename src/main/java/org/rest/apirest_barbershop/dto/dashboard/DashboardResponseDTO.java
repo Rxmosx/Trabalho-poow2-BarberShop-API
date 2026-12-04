@@ -1,4 +1,4 @@
-package org.rest.apirest_barbershop.dto.sistema;
+package org.rest.apirest_barbershop.dto.dashboard;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 

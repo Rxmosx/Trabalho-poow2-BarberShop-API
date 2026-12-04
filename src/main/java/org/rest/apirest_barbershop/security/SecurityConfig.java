@@ -27,7 +27,7 @@ import java.util.List;
 @Configuration
 @EnableWebSecurity
 @RequiredArgsConstructor
-public class SecurityConfigurations {
+public class SecurityConfig {
 
     private static final String ADMIN = Role.ADMIN.name();
 

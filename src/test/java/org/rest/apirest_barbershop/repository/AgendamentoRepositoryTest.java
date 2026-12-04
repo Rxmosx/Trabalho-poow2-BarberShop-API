@@ -4,7 +4,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 import org.rest.apirest_barbershop.model.Agendamento;
-import org.rest.apirest_barbershop.model.Funcionario;
+import org.rest.apirest_barbershop.model.Profissional;
 import org.rest.apirest_barbershop.model.Role;
 import org.rest.apirest_barbershop.model.Servico;
 import org.rest.apirest_barbershop.model.StatusAgendamento;
@@ -39,17 +39,17 @@ class AgendamentoRepositoryTest {
     @Autowired AgendamentoRepository agendamentos;
     @Autowired UsuarioRepository usuarios;
     @Autowired ServicoRepository servicos;
-    @Autowired FuncionarioRepository funcionarios;
+    @Autowired ProfissionalRepository profissionais;
 
     Usuario cliente;
     Servico corte;
-    Funcionario pro;
+    Profissional pro;
 
     @BeforeEach
     void dadosBase() {
         cliente = usuarios.save(new Usuario("Cliente", emailCurto(), "hash", Role.CLIENTE));
         corte = servicos.save(new Servico("Corte", "d", new BigDecimal("40.00"), 30));
-        pro = funcionarios.save(new Funcionario("Pro", "d"));
+        pro = profissionais.save(new Profissional("Pro", "d"));
     }
 
     @Test
@@ -69,17 +69,17 @@ class AgendamentoRepositoryTest {
 
         Agendamento segundo = agendamentos.saveAndFlush(novo(HORARIO));
 
-        assertThat(segundo.getIdAgenda()).isNotNull();
+        assertThat(segundo.getIdAgendamento()).isNotNull();
     }
 
     @Test
     void mesmoHorarioParaOutroProfissionalEPermitido() {
         agendamentos.saveAndFlush(novo(HORARIO));
-        Funcionario outro = funcionarios.save(new Funcionario("Outro", "d"));
+        Profissional outro = profissionais.save(new Profissional("Outro", "d"));
 
         Agendamento noutroPro = agendamentos.saveAndFlush(new Agendamento(cliente, corte, outro, HORARIO));
 
-        assertThat(noutroPro.getIdAgenda()).isNotNull();
+        assertThat(noutroPro.getIdAgendamento()).isNotNull();
     }
 
     @Test
@@ -101,7 +101,7 @@ class AgendamentoRepositoryTest {
         agendamentos.flush();
 
         List<Agendamento> encontrados = agendamentos.buscarDoProfissionalNoPeriodo(
-                pro.getIdFuncionario(), HORARIO, HORARIO.plusHours(2),
+                pro.getIdProfissional(), HORARIO, HORARIO.plusHours(2),
                 EnumSet.of(StatusAgendamento.CONFIRMADO, StatusAgendamento.CONCLUIDO));
 
         assertThat(encontrados).containsExactly(naBorda);
@@ -147,12 +147,12 @@ class AgendamentoRepositoryTest {
     void profissionaisVemComTotalDeAgendamentos() {
         agendamentos.saveAndFlush(novo(HORARIO));
         agendamentos.saveAndFlush(novo(HORARIO.plusHours(1)));
-        Funcionario semAgendamentos = funcionarios.save(new Funcionario("Livre", "d"));
-        funcionarios.flush();
+        Profissional semAgendamentos = profissionais.save(new Profissional("Livre", "d"));
+        profissionais.flush();
 
-        assertThat(funcionarios.buscarComTotalDeAgendamentos(pro.getIdFuncionario()))
+        assertThat(profissionais.buscarComTotalDeAgendamentos(pro.getIdProfissional()))
                 .get().extracting(f -> f.numServicos()).isEqualTo(2L);
-        assertThat(funcionarios.buscarComTotalDeAgendamentos(semAgendamentos.getIdFuncionario()))
+        assertThat(profissionais.buscarComTotalDeAgendamentos(semAgendamentos.getIdProfissional()))
                 .get().extracting(f -> f.numServicos()).isEqualTo(0L);
     }
 

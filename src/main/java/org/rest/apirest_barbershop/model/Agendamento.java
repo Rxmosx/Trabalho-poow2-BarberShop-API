@@ -19,8 +19,8 @@ public class Agendamento {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "id_agenda")
-    private Long idAgenda;
+    @Column(name = "id_agendamento")
+    private Long idAgendamento;
 
     @UuidGenerator
     @Column(nullable = false, updatable = false, unique = true)
@@ -35,8 +35,8 @@ public class Agendamento {
     private Servico servico;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "id_pro", nullable = false)
-    private Funcionario profissional;
+    @JoinColumn(name = "id_profissional", nullable = false)
+    private Profissional profissional;
 
     @Column(name = "horario", nullable = false)
     private LocalDateTime horario;
@@ -49,7 +49,7 @@ public class Agendamento {
     @Column(name = "data_criacao", updatable = false)
     private LocalDateTime dataCriacao;
 
-    public Agendamento(Usuario cliente, Servico servico, Funcionario profissional, LocalDateTime horario) {
+    public Agendamento(Usuario cliente, Servico servico, Profissional profissional, LocalDateTime horario) {
         this.cliente = cliente;
         this.servico = servico;
         this.profissional = profissional;

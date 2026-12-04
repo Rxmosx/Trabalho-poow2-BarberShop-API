@@ -50,7 +50,7 @@ public class ServicoController {
             content = @Content(schema = @Schema(implementation = ErroValidacaoDTO.class)))
     @PostMapping
     public ResponseEntity<ServicoResponseDTO> criar(@RequestBody @Valid ServicoRequestDTO dto) {
-        ServicoResponseDTO salvo = service.inserir(dto);
+        ServicoResponseDTO salvo = service.criar(dto);
         URI location = ServletUriComponentsBuilder.fromCurrentRequest()
                 .path("/{id}").buildAndExpand(salvo.idServico()).toUri();
         return ResponseEntity.created(location).body(salvo);

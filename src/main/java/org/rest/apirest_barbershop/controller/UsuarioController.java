@@ -12,11 +12,12 @@ import lombok.RequiredArgsConstructor;
 import org.rest.apirest_barbershop.dto.erro.ErroResponseDTO;
 import org.rest.apirest_barbershop.dto.erro.ErroValidacaoDTO;
 import org.rest.apirest_barbershop.dto.usuario.LoginRequestDTO;
-import org.rest.apirest_barbershop.dto.usuario.LoginResponseDTO;
+import org.rest.apirest_barbershop.dto.usuario.LoginResultado;
 import org.rest.apirest_barbershop.dto.usuario.UsuarioCadastroRequestDTO;
 import org.rest.apirest_barbershop.dto.usuario.UsuarioResponseDTO;
 import org.rest.apirest_barbershop.model.Usuario;
 import org.rest.apirest_barbershop.security.AuthCookieService;
+import org.rest.apirest_barbershop.service.AutenticacaoService;
 import org.rest.apirest_barbershop.service.UsuarioService;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
@@ -33,7 +34,8 @@ import java.util.UUID;
 @Tag(name = "Usuários", description = "Cadastro, login e dados do usuário autenticado")
 public class UsuarioController {
 
-    private final UsuarioService service;
+    private final UsuarioService usuarioService;
+    private final AutenticacaoService autenticacaoService;
     private final AuthCookieService cookieService;
 
     @SecurityRequirements
@@ -44,8 +46,8 @@ public class UsuarioController {
     @ApiResponse(responseCode = "409", description = "E-mail já cadastrado",
             content = @Content(schema = @Schema(implementation = ErroResponseDTO.class)))
     @PostMapping
-    public ResponseEntity<UsuarioResponseDTO> cadastrar(@RequestBody @Valid UsuarioCadastroRequestDTO dto) {
-        UsuarioResponseDTO usuarioSalvo = service.inserir(dto);
+    public ResponseEntity<UsuarioResponseDTO> criar(@RequestBody @Valid UsuarioCadastroRequestDTO dto) {
+        UsuarioResponseDTO usuarioSalvo = usuarioService.criar(dto);
         URI location = ServletUriComponentsBuilder.fromCurrentRequest()
                 .path("/{uuid}").buildAndExpand(usuarioSalvo.uuid()).toUri();
         return ResponseEntity.created(location).body(usuarioSalvo);
@@ -62,7 +64,7 @@ public class UsuarioController {
     @PostMapping("/login")
     public ResponseEntity<UsuarioResponseDTO> login(@RequestBody @Valid LoginRequestDTO dto,
                                                     HttpServletResponse response) {
-        LoginResponseDTO login = service.autenticar(dto);
+        LoginResultado login = autenticacaoService.autenticar(dto);
         response.addHeader(HttpHeaders.SET_COOKIE, cookieService.criar(login.token()).toString());
         return ResponseEntity.ok(login.usuario());
     }
@@ -70,7 +72,7 @@ public class UsuarioController {
     @Operation(summary = "Dados do usuário autenticado")
     @ApiResponse(responseCode = "200", description = "Usuário logado")
     @GetMapping("/me")
-    public ResponseEntity<UsuarioResponseDTO> obterUsuarioLogado(@AuthenticationPrincipal Usuario usuarioLogado) {
+    public ResponseEntity<UsuarioResponseDTO> buscarUsuarioLogado(@AuthenticationPrincipal Usuario usuarioLogado) {
         return ResponseEntity.ok(UsuarioResponseDTO.fromEntity(usuarioLogado));
     }
 
@@ -82,7 +84,7 @@ public class UsuarioController {
     @GetMapping("/{uuid}")
     public ResponseEntity<UsuarioResponseDTO> buscarPorUuid(@PathVariable UUID uuid,
                                                             @AuthenticationPrincipal Usuario solicitante) {
-        return ResponseEntity.ok(service.buscarPorUuid(uuid, solicitante));
+        return ResponseEntity.ok(usuarioService.buscarPorUuid(uuid, solicitante));
     }
 
     @SecurityRequirements

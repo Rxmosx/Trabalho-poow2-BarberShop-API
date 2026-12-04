@@ -8,23 +8,22 @@ import java.util.UUID;
 
 @Schema(description = "Agendamento de um servico")
 public record AgendamentoResponseDTO(
-        @Schema(description = "Mantido por compatibilidade; use uuid_agendamento nas chamadas",
+        @Schema(description = "Mantido por compatibilidade; use uuidAgendamento nas chamadas",
                 deprecated = true)
-        Long id_agendamento,
+        Long idAgendamento,
         @Schema(description = "Identificador público, usado em /api/agendamentos/{uuid}")
-        UUID uuid_agendamento,
-        String nome_cliente,
-        String nome_servico,
-        String nome_profissional,
+        UUID uuidAgendamento,
+        String nomeCliente,
+        String nomeServico,
+        String nomeProfissional,
         LocalDateTime horario,
         @Schema(example = "Confirmado", allowableValues = {"Confirmado", "Concluido", "Cancelado"})
         String status,
-        LocalDateTime data_criacao
+        LocalDateTime dataCriacao
 ) {
-
     public static AgendamentoResponseDTO fromEntity(Agendamento a) {
         return new AgendamentoResponseDTO(
-                a.getIdAgenda(),
+                a.getIdAgendamento(),
                 a.getUuid(),
                 a.getCliente().getNome(),
                 a.getServico().getNome(),

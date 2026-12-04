@@ -10,10 +10,10 @@ import lombok.NoArgsConstructor;
 
 /** Configuracoes gerais da barbearia. Existe sempre uma unica linha, com id {@value #ID_UNICO}. */
 @Entity
-@Table(name = "sistema")
+@Table(name = "configuracao")
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-public class Sistema {
+public class Configuracao {
 
     public static final int ID_UNICO = 1;
 

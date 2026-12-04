@@ -1,12 +1,9 @@
 package org.rest.apirest_barbershop.service;
 
 import lombok.RequiredArgsConstructor;
-import org.rest.apirest_barbershop.dto.usuario.LoginRequestDTO;
-import org.rest.apirest_barbershop.dto.usuario.LoginResponseDTO;
 import org.rest.apirest_barbershop.dto.usuario.UsuarioCadastroRequestDTO;
 import org.rest.apirest_barbershop.dto.usuario.UsuarioResponseDTO;
 import org.rest.apirest_barbershop.exception.AcessoNegadoException;
-import org.rest.apirest_barbershop.exception.CredenciaisInvalidasException;
 import org.rest.apirest_barbershop.exception.ConflitoException;
 import org.rest.apirest_barbershop.exception.RecursoNaoEncontradoException;
 import org.rest.apirest_barbershop.model.Role;
@@ -14,9 +11,6 @@ import org.rest.apirest_barbershop.model.StatusAgendamento;
 import org.rest.apirest_barbershop.model.Usuario;
 import org.rest.apirest_barbershop.repository.UsuarioRepository;
 import org.springframework.dao.DataIntegrityViolationException;
-import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -32,27 +26,9 @@ public class UsuarioService {
 
     private final UsuarioRepository repository;
     private final PasswordEncoder passwordEncoder;
-    private final AuthenticationManager authenticationManager;
-    private final TokenService tokenService;
-
-    @Transactional(readOnly = true)
-    public LoginResponseDTO autenticar(LoginRequestDTO dto) {
-        Usuario usuario;
-        try {
-            var autenticacao = authenticationManager.authenticate(
-                    new UsernamePasswordAuthenticationToken(dto.email(), dto.senha()));
-            usuario = (Usuario) autenticacao.getPrincipal();
-        } catch (AuthenticationException e) {
-            // Mesma mensagem para e-mail inexistente, senha errada e conta inativa: nao revela qual foi.
-            throw new CredenciaisInvalidasException("E-mail ou senha inválidos");
-        }
-
-        String token = tokenService.gerarToken(usuario);
-        return new LoginResponseDTO(token, UsuarioResponseDTO.fromEntity(usuario));
-    }
 
     @Transactional
-    public UsuarioResponseDTO inserir(UsuarioCadastroRequestDTO dto) {
+    public UsuarioResponseDTO criar(UsuarioCadastroRequestDTO dto) {
         if (repository.existsByEmail(dto.email())) {
             throw new ConflitoException(MSG_EMAIL_DUPLICADO);
         }
@@ -78,7 +54,7 @@ public class UsuarioService {
     }
 
     @Transactional(readOnly = true)
-    public List<UsuarioResponseDTO> getClientesDetalhados() {
+    public List<UsuarioResponseDTO> listarClientes() {
         return repository.listarComTotalDeAtendimentos(Role.CLIENTE, StatusAgendamento.CONCLUIDO);
     }
 }

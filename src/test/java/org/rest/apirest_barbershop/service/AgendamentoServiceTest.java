@@ -14,13 +14,13 @@ import org.rest.apirest_barbershop.exception.HorarioIndisponivelException;
 import org.rest.apirest_barbershop.exception.RecursoNaoEncontradoException;
 import org.rest.apirest_barbershop.exception.RegraNegocioException;
 import org.rest.apirest_barbershop.model.Agendamento;
-import org.rest.apirest_barbershop.model.Funcionario;
+import org.rest.apirest_barbershop.model.Profissional;
 import org.rest.apirest_barbershop.model.Role;
 import org.rest.apirest_barbershop.model.Servico;
 import org.rest.apirest_barbershop.model.StatusAgendamento;
 import org.rest.apirest_barbershop.model.Usuario;
 import org.rest.apirest_barbershop.repository.AgendamentoRepository;
-import org.rest.apirest_barbershop.repository.FuncionarioRepository;
+import org.rest.apirest_barbershop.repository.ProfissionalRepository;
 import org.rest.apirest_barbershop.repository.ServicoRepository;
 import org.rest.apirest_barbershop.repository.UsuarioRepository;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -55,7 +55,7 @@ class AgendamentoServiceTest {
     private static final LocalDate DIA = LocalDate.of(2030, 1, 16);
 
     @Mock AgendamentoRepository repository;
-    @Mock FuncionarioRepository funcionarioRepository;
+    @Mock ProfissionalRepository profissionalRepository;
     @Mock ServicoRepository servicoRepository;
     @Mock UsuarioRepository usuarioRepository;
 
@@ -65,13 +65,13 @@ class AgendamentoServiceTest {
     Usuario outroCliente = usuario(2L, "Joao", Role.CLIENTE);
     Usuario admin = usuario(3L, "Admin", Role.ADMIN);
     Servico corte = servico(1L, 30);
-    Funcionario carlos = profissional(10L);
+    Profissional carlos = profissional(10L);
 
     @BeforeEach
     void setUp() {
         Clock relogio = Clock.fixed(AGORA.atZone(ZONA).toInstant(), ZONA);
         AgendaProperties agenda = new AgendaProperties(LocalTime.of(8, 0), LocalTime.of(17, 30), 30);
-        service = new AgendamentoService(repository, funcionarioRepository, servicoRepository,
+        service = new AgendamentoService(repository, profissionalRepository, servicoRepository,
                 usuarioRepository, agenda, relogio);
     }
 
@@ -82,19 +82,19 @@ class AgendamentoServiceTest {
         prepararCadastros();
         when(repository.saveAndFlush(any(Agendamento.class))).thenAnswer(i -> i.getArgument(0));
 
-        AgendamentoResponseDTO resposta = service.criarAgendamento(cliente, requisicao(DIA.atTime(14, 0)));
+        AgendamentoResponseDTO resposta = service.criar(cliente, requisicao(DIA.atTime(14, 0)));
 
         ArgumentCaptor<Agendamento> salvo = ArgumentCaptor.forClass(Agendamento.class);
         verify(repository).saveAndFlush(salvo.capture());
         assertThat(salvo.getValue().getCliente()).isSameAs(cliente);
         assertThat(salvo.getValue().getStatus()).isEqualTo(StatusAgendamento.CONFIRMADO);
         assertThat(resposta.status()).isEqualTo("Confirmado");
-        assertThat(resposta.nome_cliente()).isEqualTo("Maria");
+        assertThat(resposta.nomeCliente()).isEqualTo("Maria");
     }
 
     @Test
     void rejeitaHorarioNoPassado() {
-        assertThatThrownBy(() -> service.criarAgendamento(cliente, requisicao(AGORA.minusMinutes(30))))
+        assertThatThrownBy(() -> service.criar(cliente, requisicao(AGORA.minusMinutes(30))))
                 .isInstanceOf(RegraNegocioException.class)
                 .hasMessageContaining("passado");
         verify(repository, never()).saveAndFlush(any());
@@ -104,7 +104,7 @@ class AgendamentoServiceTest {
     void rejeitaServicoInexistente() {
         when(servicoRepository.findById(1L)).thenReturn(Optional.empty());
 
-        assertThatThrownBy(() -> service.criarAgendamento(cliente, requisicao(DIA.atTime(14, 0))))
+        assertThatThrownBy(() -> service.criar(cliente, requisicao(DIA.atTime(14, 0))))
                 .isInstanceOf(RecursoNaoEncontradoException.class);
     }
 
@@ -113,7 +113,7 @@ class AgendamentoServiceTest {
         prepararCadastros();
         corte.desativar();
 
-        assertThatThrownBy(() -> service.criarAgendamento(cliente, requisicao(DIA.atTime(14, 0))))
+        assertThatThrownBy(() -> service.criar(cliente, requisicao(DIA.atTime(14, 0))))
                 .isInstanceOf(RegraNegocioException.class)
                 .hasMessageContaining("serviço");
     }
@@ -123,7 +123,7 @@ class AgendamentoServiceTest {
         prepararCadastros();
         carlos.desativar();
 
-        assertThatThrownBy(() -> service.criarAgendamento(cliente, requisicao(DIA.atTime(14, 0))))
+        assertThatThrownBy(() -> service.criar(cliente, requisicao(DIA.atTime(14, 0))))
                 .isInstanceOf(RegraNegocioException.class)
                 .hasMessageContaining("profissional");
     }
@@ -138,7 +138,7 @@ class AgendamentoServiceTest {
                 DIA.atTime(14, 0, 30), // segundos
                 DIA.atTime(18, 0),   // depois do ultimo horario
                 DIA.atTime(3, 17))) {
-            assertThatThrownBy(() -> service.criarAgendamento(cliente, requisicao(foraDaGrade)))
+            assertThatThrownBy(() -> service.criar(cliente, requisicao(foraDaGrade)))
                     .as("horario %s", foraDaGrade)
                     .isInstanceOf(RegraNegocioException.class)
                     .hasMessageContaining("grade");
@@ -151,7 +151,7 @@ class AgendamentoServiceTest {
         prepararCadastros();
 
         // 17:30 + 60 min = 18:30, depois do fechamento (18:00)
-        assertThatThrownBy(() -> service.criarAgendamento(cliente, requisicao(DIA.atTime(17, 30))))
+        assertThatThrownBy(() -> service.criar(cliente, requisicao(DIA.atTime(17, 30))))
                 .isInstanceOf(RegraNegocioException.class)
                 .hasMessageContaining("fechamento");
     }
@@ -164,7 +164,7 @@ class AgendamentoServiceTest {
         when(repository.buscarDoProfissionalNoPeriodo(eq(10L), any(), any(), anyCollection()))
                 .thenReturn(List.of(existente));
 
-        assertThatThrownBy(() -> service.criarAgendamento(cliente, requisicao(DIA.atTime(14, 30))))
+        assertThatThrownBy(() -> service.criar(cliente, requisicao(DIA.atTime(14, 30))))
                 .isInstanceOf(HorarioIndisponivelException.class);
         verify(repository, never()).saveAndFlush(any());
     }
@@ -177,7 +177,7 @@ class AgendamentoServiceTest {
                 .thenReturn(List.of(existente));
         when(repository.saveAndFlush(any(Agendamento.class))).thenAnswer(i -> i.getArgument(0));
 
-        AgendamentoResponseDTO resposta = service.criarAgendamento(cliente, requisicao(DIA.atTime(15, 0)));
+        AgendamentoResponseDTO resposta = service.criar(cliente, requisicao(DIA.atTime(15, 0)));
 
         assertThat(resposta.horario()).isEqualTo(DIA.atTime(15, 0));
     }
@@ -188,7 +188,7 @@ class AgendamentoServiceTest {
         when(repository.saveAndFlush(any(Agendamento.class)))
                 .thenThrow(new DataIntegrityViolationException("ux_agendamento_profissional_horario_ativo"));
 
-        assertThatThrownBy(() -> service.criarAgendamento(cliente, requisicao(DIA.atTime(14, 0))))
+        assertThatThrownBy(() -> service.criar(cliente, requisicao(DIA.atTime(14, 0))))
                 .isInstanceOf(HorarioIndisponivelException.class);
     }
 
@@ -199,7 +199,7 @@ class AgendamentoServiceTest {
         Agendamento agendamento = agendamentoDe(cliente);
         when(repository.findByUuid(agendamento.getUuid())).thenReturn(Optional.of(agendamento));
 
-        service.cancelarAgendamento(agendamento.getUuid(), cliente);
+        service.cancelar(agendamento.getUuid(), cliente);
 
         assertThat(agendamento.getStatus()).isEqualTo(StatusAgendamento.CANCELADO);
     }
@@ -209,7 +209,7 @@ class AgendamentoServiceTest {
         Agendamento agendamento = agendamentoDe(cliente);
         when(repository.findByUuid(agendamento.getUuid())).thenReturn(Optional.of(agendamento));
 
-        assertThatThrownBy(() -> service.cancelarAgendamento(agendamento.getUuid(), outroCliente))
+        assertThatThrownBy(() -> service.cancelar(agendamento.getUuid(), outroCliente))
                 .isInstanceOf(AcessoNegadoException.class);
         assertThat(agendamento.getStatus()).isEqualTo(StatusAgendamento.CONFIRMADO);
     }
@@ -219,7 +219,7 @@ class AgendamentoServiceTest {
         Agendamento agendamento = agendamentoDe(cliente);
         when(repository.findByUuid(agendamento.getUuid())).thenReturn(Optional.of(agendamento));
 
-        service.cancelarAgendamento(agendamento.getUuid(), admin);
+        service.cancelar(agendamento.getUuid(), admin);
 
         assertThat(agendamento.getStatus()).isEqualTo(StatusAgendamento.CANCELADO);
     }
@@ -230,7 +230,7 @@ class AgendamentoServiceTest {
         agendamento.cancelar();
         when(repository.findByUuid(agendamento.getUuid())).thenReturn(Optional.of(agendamento));
 
-        assertThatThrownBy(() -> service.cancelarAgendamento(agendamento.getUuid(), cliente))
+        assertThatThrownBy(() -> service.cancelar(agendamento.getUuid(), cliente))
                 .isInstanceOf(RegraNegocioException.class);
     }
 
@@ -239,10 +239,10 @@ class AgendamentoServiceTest {
         Agendamento agendamento = agendamentoDe(cliente);
         when(repository.findByUuid(agendamento.getUuid())).thenReturn(Optional.of(agendamento));
 
-        service.concluirAgendamento(agendamento.getUuid());
+        service.concluir(agendamento.getUuid());
 
         assertThat(agendamento.getStatus()).isEqualTo(StatusAgendamento.CONCLUIDO);
-        assertThatThrownBy(() -> service.cancelarAgendamento(agendamento.getUuid(), cliente))
+        assertThatThrownBy(() -> service.cancelar(agendamento.getUuid(), cliente))
                 .isInstanceOf(RegraNegocioException.class);
     }
 
@@ -287,7 +287,7 @@ class AgendamentoServiceTest {
 
     @Test
     void horariosDisponiveisExcluemPassadoEOcupadosConsiderandoADuracao() {
-        when(funcionarioRepository.existsById(10L)).thenReturn(true);
+        when(profissionalRepository.existsById(10L)).thenReturn(true);
         when(servicoRepository.findById(1L)).thenReturn(Optional.of(servico(1L, 60)));
         // existente 09:00-10:00
         Agendamento existente = agendamentoExistente(servico(2L, 60), DIA.atTime(9, 0));
@@ -306,7 +306,7 @@ class AgendamentoServiceTest {
 
     @Test
     void horariosDeHojeNaoIncluemOQueJaPassou() {
-        when(funcionarioRepository.existsById(10L)).thenReturn(true);
+        when(profissionalRepository.existsById(10L)).thenReturn(true);
         when(repository.buscarDoProfissionalNoPeriodo(eq(10L), any(), any(), anyCollection())).thenReturn(List.of());
 
         List<LocalDateTime> livres = service.listarHorariosDisponiveis(AGORA.toLocalDate(), 10L, null);
@@ -317,7 +317,7 @@ class AgendamentoServiceTest {
 
     @Test
     void horariosDeProfissionalInexistenteDa404() {
-        when(funcionarioRepository.existsById(99L)).thenReturn(false);
+        when(profissionalRepository.existsById(99L)).thenReturn(false);
 
         assertThatThrownBy(() -> service.listarHorariosDisponiveis(DIA, 99L, null))
                 .isInstanceOf(RecursoNaoEncontradoException.class);
@@ -327,7 +327,7 @@ class AgendamentoServiceTest {
 
     private void prepararCadastros() {
         when(servicoRepository.findById(1L)).thenReturn(Optional.of(corte));
-        when(funcionarioRepository.findById(10L)).thenReturn(Optional.of(carlos));
+        when(profissionalRepository.findById(10L)).thenReturn(Optional.of(carlos));
     }
 
     private AgendamentoRequestDTO requisicao(LocalDateTime horario) {
@@ -357,9 +357,9 @@ class AgendamentoServiceTest {
         return s;
     }
 
-    private static Funcionario profissional(long id) {
-        Funcionario f = new Funcionario("Carlos", "barbeiro");
-        ReflectionTestUtils.setField(f, "idFuncionario", id);
+    private static Profissional profissional(long id) {
+        Profissional f = new Profissional("Carlos", "barbeiro");
+        ReflectionTestUtils.setField(f, "idProfissional", id);
         return f;
     }
 }

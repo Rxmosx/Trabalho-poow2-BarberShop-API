@@ -22,11 +22,11 @@ Requisições para teste no Postman
 | `GET /api/usuarios/me` | – | 200 |
 | `GET /api/home` | – | 200 |
 | `GET /api/servicos` | – | 200 (anote um `idServico`) |
-| `GET /api/profissionais` | – | 200 (anote um `idFuncionario`) |
+| `GET /api/profissionais` | – | 200 (anote um `idProfissional`) |
 | `GET /api/agendamentos/horarios-disponiveis?profissionalId=1&data=2030-01-15&servicoId=1` | – | 200, com lista de horários |
-| `POST /api/agendamentos` | `{"id_servico":1,"id_profissional":1,"horario":"2030-01-15T10:00:00"}` | 201 (anote o `uuid_agendamento`) |
+| `POST /api/agendamentos` | `{"idServico":1,"idProfissional":1,"horario":"2030-01-15T10:00:00"}` | 201 (anote o `uuidAgendamento`) |
 | `POST /api/agendamentos` | o mesmo corpo da anterior | 409, horário ocupado |
-| `POST /api/agendamentos` | `{"id_servico":1,"id_profissional":1,"horario":"2030-01-15T10:10:00"}` | 422, fora da grade |
+| `POST /api/agendamentos` | `{"idServico":1,"idProfissional":1,"horario":"2030-01-15T10:10:00"}` | 422, fora da grade |
 | `GET /api/agendamentos` | – | 200 |
 | `GET /api/agendamentos/{uuid}` | – | 200 |
 | `DELETE /api/agendamentos/{uuid}` | – | 204 |

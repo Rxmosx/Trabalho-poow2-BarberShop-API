@@ -1,9 +1,9 @@
 package org.rest.apirest_barbershop.service;
 
 import lombok.RequiredArgsConstructor;
-import org.rest.apirest_barbershop.dto.sistema.DashboardResponseDTO;
-import org.rest.apirest_barbershop.dto.sistema.DesempenhoProfissionalDTO;
-import org.rest.apirest_barbershop.dto.sistema.MixServicoDTO;
+import org.rest.apirest_barbershop.dto.dashboard.DashboardResponseDTO;
+import org.rest.apirest_barbershop.dto.dashboard.DesempenhoProfissionalDTO;
+import org.rest.apirest_barbershop.dto.dashboard.MixServicoDTO;
 import org.rest.apirest_barbershop.model.StatusAgendamento;
 import org.rest.apirest_barbershop.repository.AgendamentoRepository;
 import org.springframework.stereotype.Service;
@@ -15,13 +15,13 @@ import java.util.List;
 
 @Service
 @RequiredArgsConstructor
-public class AdminService {
+public class DashboardService {
 
     private final AgendamentoRepository agendamentoRepository;
 
     /** So agendamentos CONCLUIDOS contam como servico prestado e faturamento. */
     @Transactional(readOnly = true)
-    public DashboardResponseDTO gerarDadosDashboard() {
+    public DashboardResponseDTO gerarDashboard() {
         BigDecimal faturamentoTotal = agendamentoRepository.somarFaturamento(StatusAgendamento.CONCLUIDO);
         long totalServicos = agendamentoRepository.contarPorStatus(StatusAgendamento.CONCLUIDO);
         List<DesempenhoProfissionalDTO> desempenho =

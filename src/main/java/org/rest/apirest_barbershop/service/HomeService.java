@@ -11,18 +11,18 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 public class HomeService {
 
-    private final SistemaService sistemaService;
+    private final ConfiguracaoService configuracaoService;
     private final ServicoService servicoService;
-    private final FuncionarioService funcionarioService;
+    private final ProfissionalService profissionalService;
     private final AgendamentoService agendamentoService;
 
     @Transactional(readOnly = true)
-    public HomeResponseDTO obterDadosHome(Usuario usuario) {
+    public HomeResponseDTO buscarHome(Usuario usuario) {
         return new HomeResponseDTO(
-                sistemaService.buscarConfiguracoes(),
+                configuracaoService.buscarConfiguracoes(),
                 agendamentoService.listarDoCliente(usuario),
                 servicoService.listar(),
-                funcionarioService.listar()
+                profissionalService.listar()
         );
     }
 }

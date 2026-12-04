@@ -6,26 +6,26 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 @Entity
-@Table(name = "funcionario")
+@Table(name = "profissional")
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-public class Funcionario {
+public class Profissional {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "id_func")
-    private Long idFuncionario;
+    @Column(name = "id_profissional")
+    private Long idProfissional;
 
-    @Column(name = "nome_func", nullable = false, length = 30)
+    @Column(name = "nome", nullable = false, length = 30)
     private String nome;
 
-    @Column(name = "descricao_func", columnDefinition = "TEXT")
+    @Column(name = "descricao", columnDefinition = "TEXT")
     private String descricao;
 
     @Column(name = "ativo", nullable = false)
     private boolean ativo = true;
 
-    public Funcionario(String nome, String descricao) {
+    public Profissional(String nome, String descricao) {
         atualizar(nome, descricao);
     }
 

@@ -19,7 +19,7 @@ public class ServicoService {
 
     @Transactional(readOnly = true)
     public List<ServicoResponseDTO> listar() {
-        return repository.findAll().stream().map(ServicoResponseDTO::fromEntity).toList();
+        return repository.findAllByOrderByIdServico().stream().map(ServicoResponseDTO::fromEntity).toList();
     }
 
     @Transactional(readOnly = true)
@@ -28,7 +28,7 @@ public class ServicoService {
     }
 
     @Transactional
-    public ServicoResponseDTO inserir(ServicoRequestDTO dto) {
+    public ServicoResponseDTO criar(ServicoRequestDTO dto) {
         Servico servico = new Servico(dto.nome(), dto.descricao(), dto.valor(), dto.duracao());
         return ServicoResponseDTO.fromEntity(repository.save(servico));
     }

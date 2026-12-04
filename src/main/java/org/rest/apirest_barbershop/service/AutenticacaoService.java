@@ -1,22 +1,34 @@
 package org.rest.apirest_barbershop.service;
 
 import lombok.RequiredArgsConstructor;
-import org.rest.apirest_barbershop.repository.UsuarioRepository;
-import org.springframework.security.core.userdetails.UserDetails;
-import org.springframework.security.core.userdetails.UserDetailsService;
-import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.rest.apirest_barbershop.dto.usuario.LoginRequestDTO;
+import org.rest.apirest_barbershop.dto.usuario.LoginResultado;
+import org.rest.apirest_barbershop.dto.usuario.UsuarioResponseDTO;
+import org.rest.apirest_barbershop.exception.CredenciaisInvalidasException;
+import org.rest.apirest_barbershop.model.Usuario;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.stereotype.Service;
 
-/** Ponte entre o Spring Security (AuthenticationManager) e a tabela de usuarios. */
+/** Login: confere as credenciais no Spring Security e emite o JWT. */
 @Service
 @RequiredArgsConstructor
-public class AutenticacaoService implements UserDetailsService {
+public class AutenticacaoService {
 
-    private final UsuarioRepository repository;
+    private final AuthenticationManager authenticationManager;
+    private final TokenService tokenService;
 
-    @Override
-    public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
-        return repository.findByEmail(email)
-                .orElseThrow(() -> new UsernameNotFoundException("Usuário não encontrado"));
+    public LoginResultado autenticar(LoginRequestDTO dto) {
+        Usuario usuario;
+        try {
+            var autenticacao = authenticationManager.authenticate(
+                    new UsernamePasswordAuthenticationToken(dto.email(), dto.senha()));
+            usuario = (Usuario) autenticacao.getPrincipal();
+        } catch (AuthenticationException e) {
+            // Mesma mensagem para e-mail inexistente, senha errada e conta inativa: nao revela qual foi.
+            throw new CredenciaisInvalidasException("E-mail ou senha inválidos");
+        }
+        return new LoginResultado(tokenService.gerarToken(usuario), UsuarioResponseDTO.fromEntity(usuario));
     }
 }

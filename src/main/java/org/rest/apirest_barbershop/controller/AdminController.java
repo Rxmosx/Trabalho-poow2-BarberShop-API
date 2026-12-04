@@ -8,12 +8,12 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.rest.apirest_barbershop.dto.erro.ErroValidacaoDTO;
-import org.rest.apirest_barbershop.dto.sistema.DashboardResponseDTO;
-import org.rest.apirest_barbershop.dto.sistema.SistemaRequestDTO;
-import org.rest.apirest_barbershop.dto.sistema.SistemaResponseDTO;
+import org.rest.apirest_barbershop.dto.dashboard.DashboardResponseDTO;
+import org.rest.apirest_barbershop.dto.configuracao.ConfiguracaoRequestDTO;
+import org.rest.apirest_barbershop.dto.configuracao.ConfiguracaoResponseDTO;
 import org.rest.apirest_barbershop.dto.usuario.UsuarioResponseDTO;
-import org.rest.apirest_barbershop.service.AdminService;
-import org.rest.apirest_barbershop.service.SistemaService;
+import org.rest.apirest_barbershop.service.DashboardService;
+import org.rest.apirest_barbershop.service.ConfiguracaoService;
 import org.rest.apirest_barbershop.service.UsuarioService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -27,14 +27,14 @@ import java.util.List;
 public class AdminController {
 
     private final UsuarioService usuarioService;
-    private final AdminService adminService;
-    private final SistemaService sistemaService;
+    private final DashboardService dashboardService;
+    private final ConfiguracaoService configuracaoService;
 
     @Operation(summary = "Busca as configurações gerais da barbearia")
     @ApiResponse(responseCode = "200", description = "Configurações atuais")
     @GetMapping("/configuracoes")
-    public ResponseEntity<SistemaResponseDTO> buscarConfiguracoes() {
-        return ResponseEntity.ok(sistemaService.buscarConfiguracoes());
+    public ResponseEntity<ConfiguracaoResponseDTO> buscarConfiguracoes() {
+        return ResponseEntity.ok(configuracaoService.buscarConfiguracoes());
     }
 
     @Operation(summary = "Substitui as configurações gerais da barbearia")
@@ -42,21 +42,21 @@ public class AdminController {
     @ApiResponse(responseCode = "400", description = "Dados inválidos",
             content = @Content(schema = @Schema(implementation = ErroValidacaoDTO.class)))
     @PutMapping("/configuracoes")
-    public ResponseEntity<SistemaResponseDTO> atualizarConfiguracoes(@RequestBody @Valid SistemaRequestDTO dto) {
-        return ResponseEntity.ok(sistemaService.salvarNovasConfiguracoes(dto));
+    public ResponseEntity<ConfiguracaoResponseDTO> atualizarConfiguracoes(@RequestBody @Valid ConfiguracaoRequestDTO dto) {
+        return ResponseEntity.ok(configuracaoService.atualizarConfiguracoes(dto));
     }
 
     @Operation(summary = "Lista os clientes com o total de atendimentos concluídos")
     @ApiResponse(responseCode = "200", description = "Clientes")
     @GetMapping("/clientes")
     public ResponseEntity<List<UsuarioResponseDTO>> listarClientes() {
-        return ResponseEntity.ok(usuarioService.getClientesDetalhados());
+        return ResponseEntity.ok(usuarioService.listarClientes());
     }
 
     @Operation(summary = "Indicadores do painel", description = "Considera apenas agendamentos concluídos.")
     @ApiResponse(responseCode = "200", description = "Faturamento, ticket médio, desempenho por profissional e mix de serviços")
     @GetMapping("/dashboard")
-    public ResponseEntity<DashboardResponseDTO> obterDashboard() {
-        return ResponseEntity.ok(adminService.gerarDadosDashboard());
+    public ResponseEntity<DashboardResponseDTO> buscarDashboard() {
+        return ResponseEntity.ok(dashboardService.gerarDashboard());
     }
 }

@@ -283,7 +283,7 @@ class ApiIntegrationTest {
                 .andExpect(jsonPath("$.nome").value("Carlos Atualizado"))
                 .andExpect(jsonPath("$.numServicos").value(1));
         mvc.perform(get("/api/profissionais").cookie(admin)).andExpect(status().isOk())
-                .andExpect(jsonPath("$[?(@.idFuncionario==" + pro + ")].numServicos").value(hasItem(1)));
+                .andExpect(jsonPath("$[?(@.idProfissional==" + pro + ")].numServicos").value(hasItem(1)));
     }
 
     @Test
@@ -312,14 +312,14 @@ class ApiIntegrationTest {
 
         // o uuid do corpo (antigo contrato) e ignorado: o cliente e quem esta logado
         MvcResult criado = mvc.perform(post("/api/agendamentos").cookie(ana).contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"uuid\":\"" + UUID.randomUUID() + "\",\"id_servico\":" + servico
-                                + ",\"id_profissioanl\":" + pro + ",\"horario\":\"" + horario + "\"}"))
+                        .content("{\"uuid\":\"" + UUID.randomUUID() + "\",\"idServico\":" + servico
+                                + ",\"idProfissional\":" + pro + ",\"horario\":\"" + horario + "\"}"))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.status").value("Confirmado"))
-                .andExpect(jsonPath("$.uuid_agendamento").exists())
-                .andExpect(jsonPath("$.id_agendamento").exists())
+                .andExpect(jsonPath("$.uuidAgendamento").exists())
+                .andExpect(jsonPath("$.idAgendamento").exists())
                 .andReturn();
-        String uuid = JsonPath.read(criado.getResponse().getContentAsString(), "$.uuid_agendamento");
+        String uuid = JsonPath.read(criado.getResponse().getContentAsString(), "$.uuidAgendamento");
         assertThat(criado.getResponse().getHeader("Location")).endsWith("/api/agendamentos/" + uuid);
 
         // posse
@@ -329,13 +329,13 @@ class ApiIntegrationTest {
         mvc.perform(patch("/api/agendamentos/" + uuid + "/concluir").cookie(ana)).andExpect(status().isForbidden());
 
         // listagens: cada cliente ve so o que e seu, mesmo tentando filtrar por outro
-        mvc.perform(get("/api/agendamentos").cookie(ana)).andExpect(jsonPath("$[0].uuid_agendamento").value(uuid));
-        mvc.perform(get("/api/agendamentos").cookie(bia)).andExpect(jsonPath("$[?(@.uuid_agendamento=='" + uuid + "')]").isEmpty());
+        mvc.perform(get("/api/agendamentos").cookie(ana)).andExpect(jsonPath("$[0].uuidAgendamento").value(uuid));
+        mvc.perform(get("/api/agendamentos").cookie(bia)).andExpect(jsonPath("$[?(@.uuidAgendamento=='" + uuid + "')]").isEmpty());
         mvc.perform(get("/api/home").cookie(bia).param("usuarioId", "1"))
-                .andExpect(jsonPath("$.meusAgendamentos[?(@.uuid_agendamento=='" + uuid + "')]").isEmpty())
+                .andExpect(jsonPath("$.meusAgendamentos[?(@.uuidAgendamento=='" + uuid + "')]").isEmpty())
                 .andExpect(jsonPath("$.servicos").isArray())
-                .andExpect(jsonPath("$.sistema.nomeEstudio").exists());
-        mvc.perform(get("/api/agendamentos").cookie(admin)).andExpect(jsonPath("$[?(@.uuid_agendamento=='" + uuid + "')]").isNotEmpty());
+                .andExpect(jsonPath("$.configuracao.nomeEstudio").exists());
+        mvc.perform(get("/api/agendamentos").cookie(admin)).andExpect(jsonPath("$[?(@.uuidAgendamento=='" + uuid + "')]").isNotEmpty());
 
         // horario ocupado nao aparece nos livres
         mvc.perform(get("/api/agendamentos/horarios-disponiveis").cookie(bia)
@@ -353,7 +353,7 @@ class ApiIntegrationTest {
         mvc.perform(get("/api/agendamentos/" + uuid).cookie(ana)).andExpect(jsonPath("$.status").value("Cancelado"));
 
         MvcResult novo = agendar(bia, servico, pro, horario).andExpect(status().isCreated()).andReturn();
-        String uuidNovo = JsonPath.read(novo.getResponse().getContentAsString(), "$.uuid_agendamento");
+        String uuidNovo = JsonPath.read(novo.getResponse().getContentAsString(), "$.uuidAgendamento");
 
         // concluir: so ADMIN; depois nao pode mais cancelar; entra no dashboard
         mvc.perform(patch("/api/agendamentos/" + uuidNovo + "/concluir").cookie(admin)).andExpect(status().isNoContent());
@@ -383,7 +383,7 @@ class ApiIntegrationTest {
 
         String uuid = JsonPath.read(
                 agendar(cliente, servico, pro, proximoDia(6).atTime(11, 0)).andReturn().getResponse().getContentAsString(),
-                "$.uuid_agendamento");
+                "$.uuidAgendamento");
         mvc.perform(patch("/api/agendamentos/" + uuid + "/concluir").cookie(admin)).andExpect(status().isNoContent());
 
         mvc.perform(get("/api/admin/clientes").cookie(admin))
@@ -419,8 +419,8 @@ class ApiIntegrationTest {
 
         mvc.perform(post("/api/agendamentos").cookie(cliente).contentType(MediaType.APPLICATION_JSON).content("{}"))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.campos.id_servico").exists())   // chave = nome do campo no JSON
-                .andExpect(jsonPath("$.campos.id_profissional").exists())
+                .andExpect(jsonPath("$.campos.idServico").exists())   // chave = nome do campo no JSON
+                .andExpect(jsonPath("$.campos.idProfissional").exists())
                 .andExpect(jsonPath("$.campos.horario").exists())
                 .andExpect(jsonPath("$.campos.length()").value(3));
 
@@ -575,14 +575,14 @@ class ApiIntegrationTest {
         String corpo = mvc.perform(post("/api/profissionais").cookie(admin).contentType(MediaType.APPLICATION_JSON)
                         .content("{\"nome\":\"Pro " + System.nanoTime() % 100000 + "\",\"descricao\":\"barbeiro\"}"))
                 .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
-        return ((Number) JsonPath.read(corpo, "$.idFuncionario")).longValue();
+        return ((Number) JsonPath.read(corpo, "$.idProfissional")).longValue();
     }
 
     private org.springframework.test.web.servlet.ResultActions agendar(
             Cookie cliente, long servico, long pro, java.time.LocalDateTime horario) throws Exception {
         MockHttpServletRequestBuilder requisicao = post("/api/agendamentos").cookie(cliente)
                 .contentType(MediaType.APPLICATION_JSON)
-                .content("{\"id_servico\":" + servico + ",\"id_profissional\":" + pro + ",\"horario\":\"" + horario + "\"}");
+                .content("{\"idServico\":" + servico + ",\"idProfissional\":" + pro + ",\"horario\":\"" + horario + "\"}");
         return mvc.perform(requisicao);
     }
 }

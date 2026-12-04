@@ -25,7 +25,7 @@ public class HomeController {
             description = "Configurações, serviços, profissionais e os agendamentos do próprio usuário.")
     @ApiResponse(responseCode = "200", description = "Dados da home")
     @GetMapping
-    public ResponseEntity<HomeResponseDTO> obterDadosHome(@AuthenticationPrincipal Usuario usuario) {
-        return ResponseEntity.ok(homeService.obterDadosHome(usuario));
+    public ResponseEntity<HomeResponseDTO> buscarHome(@AuthenticationPrincipal Usuario usuario) {
+        return ResponseEntity.ok(homeService.buscarHome(usuario));
     }
 }

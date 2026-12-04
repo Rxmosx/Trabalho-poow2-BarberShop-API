@@ -18,10 +18,10 @@ public class Servico {
     @Column(name = "id_servico")
     private Long idServico;
 
-    @Column(name = "nome_servico", nullable = false, length = 30)
+    @Column(name = "nome", nullable = false, length = 30)
     private String nome;
 
-    @Column(name = "descricao_servico", columnDefinition = "TEXT")
+    @Column(name = "descricao", columnDefinition = "TEXT")
     private String descricao;
 
     @Column(name = "valor", nullable = false, precision = 10, scale = 2)

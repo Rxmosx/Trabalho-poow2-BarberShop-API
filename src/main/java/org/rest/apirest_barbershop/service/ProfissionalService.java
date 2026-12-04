@@ -1,11 +1,11 @@
 package org.rest.apirest_barbershop.service;
 
 import lombok.RequiredArgsConstructor;
-import org.rest.apirest_barbershop.dto.funcionario.FuncionarioRequestDTO;
-import org.rest.apirest_barbershop.dto.funcionario.FuncionarioResponseDTO;
+import org.rest.apirest_barbershop.dto.profissional.ProfissionalRequestDTO;
+import org.rest.apirest_barbershop.dto.profissional.ProfissionalResponseDTO;
 import org.rest.apirest_barbershop.exception.RecursoNaoEncontradoException;
-import org.rest.apirest_barbershop.model.Funcionario;
-import org.rest.apirest_barbershop.repository.FuncionarioRepository;
+import org.rest.apirest_barbershop.model.Profissional;
+import org.rest.apirest_barbershop.repository.ProfissionalRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -13,29 +13,29 @@ import java.util.List;
 
 @Service
 @RequiredArgsConstructor
-public class FuncionarioService {
+public class ProfissionalService {
 
-    private final FuncionarioRepository repository;
+    private final ProfissionalRepository repository;
 
     @Transactional(readOnly = true)
-    public List<FuncionarioResponseDTO> listar() {
+    public List<ProfissionalResponseDTO> listar() {
         return repository.listarComTotalDeAgendamentos();
     }
 
     @Transactional(readOnly = true)
-    public FuncionarioResponseDTO buscarPorId(Long id) {
+    public ProfissionalResponseDTO buscarPorId(Long id) {
         return repository.buscarComTotalDeAgendamentos(id)
                 .orElseThrow(() -> naoEncontrado(id));
     }
 
     @Transactional
-    public FuncionarioResponseDTO inserir(FuncionarioRequestDTO dto) {
-        Funcionario salvo = repository.save(new Funcionario(dto.nome(), dto.descricao()));
-        return FuncionarioResponseDTO.fromEntity(salvo, 0);
+    public ProfissionalResponseDTO criar(ProfissionalRequestDTO dto) {
+        Profissional salvo = repository.save(new Profissional(dto.nome(), dto.descricao()));
+        return ProfissionalResponseDTO.fromEntity(salvo, 0);
     }
 
     @Transactional
-    public FuncionarioResponseDTO atualizar(Long id, FuncionarioRequestDTO dto) {
+    public ProfissionalResponseDTO atualizar(Long id, ProfissionalRequestDTO dto) {
         buscarEntidade(id).atualizar(dto.nome(), dto.descricao());
         return buscarPorId(id); // a consulta faz flush antes e devolve tambem o total de agendamentos
     }
@@ -56,7 +56,7 @@ public class FuncionarioService {
         repository.flush(); // FK violada (profissional com agendamentos) vira 409 aqui
     }
 
-    private Funcionario buscarEntidade(Long id) {
+    private Profissional buscarEntidade(Long id) {
         return repository.findById(id).orElseThrow(() -> naoEncontrado(id));
     }
 

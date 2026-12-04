@@ -9,12 +9,12 @@ import org.rest.apirest_barbershop.exception.HorarioIndisponivelException;
 import org.rest.apirest_barbershop.exception.RecursoNaoEncontradoException;
 import org.rest.apirest_barbershop.exception.RegraNegocioException;
 import org.rest.apirest_barbershop.model.Agendamento;
-import org.rest.apirest_barbershop.model.Funcionario;
+import org.rest.apirest_barbershop.model.Profissional;
 import org.rest.apirest_barbershop.model.Servico;
 import org.rest.apirest_barbershop.model.StatusAgendamento;
 import org.rest.apirest_barbershop.model.Usuario;
 import org.rest.apirest_barbershop.repository.AgendamentoRepository;
-import org.rest.apirest_barbershop.repository.FuncionarioRepository;
+import org.rest.apirest_barbershop.repository.ProfissionalRepository;
 import org.rest.apirest_barbershop.repository.ServicoRepository;
 import org.rest.apirest_barbershop.repository.UsuarioRepository;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -40,8 +40,10 @@ public class AgendamentoService {
     private static final Set<StatusAgendamento> OCUPAM_HORARIO =
             EnumSet.of(StatusAgendamento.CONFIRMADO, StatusAgendamento.CONCLUIDO);
 
+    private static final String MSG_HORARIO_OCUPADO = "O profissional selecionado já possui um agendamento neste horário.";
+
     private final AgendamentoRepository repository;
-    private final FuncionarioRepository funcionarioRepository;
+    private final ProfissionalRepository profissionalRepository;
     private final ServicoRepository servicoRepository;
     private final UsuarioRepository usuarioRepository;
     private final AgendaProperties agenda;
@@ -49,16 +51,16 @@ public class AgendamentoService {
 
     /** O cliente e sempre o usuario autenticado: nunca vem do corpo da requisicao. */
     @Transactional
-    public AgendamentoResponseDTO criarAgendamento(Usuario cliente, AgendamentoRequestDTO dto) {
+    public AgendamentoResponseDTO criar(Usuario cliente, AgendamentoRequestDTO dto) {
         LocalDateTime inicio = dto.horario();
         if (!inicio.isAfter(LocalDateTime.now(clock))) {
             throw new RegraNegocioException("Não é possível realizar um agendamento com data/horário no passado.");
         }
 
-        Servico servico = servicoRepository.findById(dto.id_servico())
+        Servico servico = servicoRepository.findById(dto.idServico())
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Serviço não encontrado"));
-        Funcionario profissional = funcionarioRepository.findById(dto.id_profissional())
-                .orElseThrow(() -> new RecursoNaoEncontradoException("Funcionário não encontrado"));
+        Profissional profissional = profissionalRepository.findById(dto.idProfissional())
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Profissional não encontrado"));
 
         if (!servico.isAtivo()) {
             throw new RegraNegocioException("O serviço selecionado não está disponível.");
@@ -70,10 +72,10 @@ public class AgendamentoService {
         LocalDateTime fim = inicio.plusMinutes(servico.getDuracao());
         validarGradeDeHorarios(inicio, fim);
 
-        boolean conflito = buscarOcupados(profissional.getIdFuncionario(), inicio.toLocalDate()).stream()
+        boolean conflito = buscarOcupados(profissional.getIdProfissional(), inicio.toLocalDate()).stream()
                 .anyMatch(existente -> existente.conflitaCom(inicio, fim));
         if (conflito) {
-            throw new HorarioIndisponivelException("O profissional selecionado já possui um agendamento neste horário.");
+            throw new HorarioIndisponivelException(MSG_HORARIO_OCUPADO);
         }
 
         try {
@@ -81,15 +83,13 @@ public class AgendamentoService {
             return AgendamentoResponseDTO.fromEntity(salvo);
         } catch (DataIntegrityViolationException e) {
             // Duas requisicoes simultaneas passaram pela checagem acima; o indice unico no banco decide.
-            throw new HorarioIndisponivelException("O profissional selecionado já possui um agendamento neste horário.");
+            throw new HorarioIndisponivelException(MSG_HORARIO_OCUPADO);
         }
     }
 
     @Transactional(readOnly = true)
     public List<AgendamentoResponseDTO> listarDoCliente(Usuario cliente) {
-        return repository.findByCliente_IdUsuarioOrderByHorarioDesc(cliente.getIdUsuario()).stream()
-                .map(AgendamentoResponseDTO::fromEntity)
-                .toList();
+        return paraDto(repository.findByCliente_IdUsuarioOrderByHorarioDesc(cliente.getIdUsuario()));
     }
 
     /**
@@ -106,9 +106,7 @@ public class AgendamentoService {
                     .orElseThrow(() -> new RecursoNaoEncontradoException("Usuário não encontrado"));
             return listarDoCliente(cliente);
         }
-        return repository.findAllByOrderByHorarioDesc().stream()
-                .map(AgendamentoResponseDTO::fromEntity)
-                .toList();
+        return paraDto(repository.findAllByOrderByHorarioDesc());
     }
 
     @Transactional(readOnly = true)
@@ -117,12 +115,12 @@ public class AgendamentoService {
     }
 
     @Transactional
-    public void cancelarAgendamento(UUID uuid, Usuario solicitante) {
+    public void cancelar(UUID uuid, Usuario solicitante) {
         buscarComPermissao(uuid, solicitante).cancelar();
     }
 
     @Transactional
-    public void concluirAgendamento(UUID uuid) {
+    public void concluir(UUID uuid) {
         buscarPorUuidOuFalhar(uuid).concluir();
     }
 
@@ -133,8 +131,8 @@ public class AgendamentoService {
      */
     @Transactional(readOnly = true)
     public List<LocalDateTime> listarHorariosDisponiveis(LocalDate data, Long idProfissional, Long servicoId) {
-        if (!funcionarioRepository.existsById(idProfissional)) {
-            throw new RecursoNaoEncontradoException("Funcionário não encontrado");
+        if (!profissionalRepository.existsById(idProfissional)) {
+            throw new RecursoNaoEncontradoException("Profissional não encontrado");
         }
         int duracao = servicoId == null
                 ? agenda.intervaloMinutos()
@@ -154,9 +152,9 @@ public class AgendamentoService {
     }
 
     @Transactional(readOnly = true)
-    public boolean possuiAgendamentos(Long id, String tipo) {
+    public boolean possuiAgendamentosConfirmados(Long id, String tipo) {
         if ("profissionais".equalsIgnoreCase(tipo)) {
-            return repository.existsByProfissional_IdFuncionarioAndStatus(id, StatusAgendamento.CONFIRMADO);
+            return repository.existsByProfissional_IdProfissionalAndStatus(id, StatusAgendamento.CONFIRMADO);
         }
         return repository.existsByServico_IdServicoAndStatus(id, StatusAgendamento.CONFIRMADO);
     }
@@ -166,6 +164,10 @@ public class AgendamentoService {
     private List<Agendamento> buscarOcupados(Long idProfissional, LocalDate data) {
         return repository.buscarDoProfissionalNoPeriodo(
                 idProfissional, data.atStartOfDay(), data.plusDays(1).atStartOfDay(), OCUPAM_HORARIO);
+    }
+
+    private List<AgendamentoResponseDTO> paraDto(List<Agendamento> agendamentos) {
+        return agendamentos.stream().map(AgendamentoResponseDTO::fromEntity).toList();
     }
 
     private Agendamento buscarPorUuidOuFalhar(UUID uuid) {
