@@ -8,9 +8,6 @@ import java.util.UUID;
 
 @Schema(description = "Agendamento de um servico")
 public record AgendamentoResponseDTO(
-        @Schema(description = "Usar uuidAgendamento nas chamadas",
-                deprecated = true)
-        Long idAgendamento,
         @Schema(description = "Identificador público")
         UUID uuidAgendamento,
         String nomeCliente,
@@ -23,7 +20,6 @@ public record AgendamentoResponseDTO(
 ) {
     public static AgendamentoResponseDTO fromEntity(Agendamento a) {
         return new AgendamentoResponseDTO(
-                a.getIdAgendamento(),
                 a.getUuid(),
                 a.getCliente().getNome(),
                 a.getServico().getNome(),

@@ -28,7 +28,7 @@ public class AdminInicializador implements ApplicationRunner {
     @Transactional
     public void run(ApplicationArguments args) {
         if (!admin.configurado()) {
-            return; // nao configurado: nenhum admin e criado
+            return; // nao configurado nenhum admin e criado
         }
         if (admin.password().length() < SENHA_MINIMA) {
             throw new IllegalStateException("ADMIN_PASSWORD deve ter ao menos "

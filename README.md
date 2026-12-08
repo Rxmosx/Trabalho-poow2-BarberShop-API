@@ -2,6 +2,16 @@
 
 API REST de agendamento de serviços de barbearia.
 
+## Rodando com Docker
+
+Copie `.env.example` para `.env`, preencha `DB_PASSWORD`, `JWT_SECRET`, `ADMIN_EMAIL` e `ADMIN_PASSWORD`, e rode:
+
+```bash
+docker compose up --build
+```
+
+A API fica em `http://localhost:8080` e o banco em `localhost:5433`. Para parar, `docker compose down` (com `-v` os dados são apagados).
+
 ## Requisições de teste
 
 Requisições para teste no Postman, na ordem abaixo. O admin é criado na subida do app a partir de `ADMIN_EMAIL` e `ADMIN_PASSWORD`.
