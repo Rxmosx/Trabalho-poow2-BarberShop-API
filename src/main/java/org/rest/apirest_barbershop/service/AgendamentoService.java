@@ -35,9 +35,9 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class AgendamentoService {
 
-    /** Status que ocupam a agenda do profissional (cancelado libera o horario). */
+    /** Status que ocupam a agenda do profissional (cancelado e concluido liberam o horario). */
     private static final Set<StatusAgendamento> OCUPAM_HORARIO =
-            EnumSet.of(StatusAgendamento.CONFIRMADO, StatusAgendamento.CONCLUIDO);
+            EnumSet.of(StatusAgendamento.CONFIRMADO);
 
     private static final String MSG_HORARIO_OCUPADO = "O profissional selecionado já possui um agendamento neste horário.";
 
@@ -48,7 +48,7 @@ public class AgendamentoService {
     private final AgendaProperties agenda;
     private final Clock clock;
 
-    /** O cliente é sempre o usuario autenticado */
+
     @Transactional
     public AgendamentoResponseDTO criar(Usuario cliente, AgendamentoRequestDTO dto) {
         LocalDateTime inicio = dto.horario();
@@ -117,7 +117,7 @@ public class AgendamentoService {
 
     @Transactional
     public void concluir(UUID uuid) {
-        repository.buscarPorUuid(uuid).concluir();
+        repository.buscarPorUuid(uuid).concluir(LocalDateTime.now(clock));
     }
 
     /**

@@ -18,7 +18,7 @@ import java.io.IOException;
 import java.util.Optional;
 
 /**
- * Le o JWT (cookie HttpOnly ou header Authorization: Bearer) e, se for valido e o usuario
+ * Le o JWT e se for valido e o usuario
  * estiver ativo, autentica a requisicao.
  */
 @RequiredArgsConstructor

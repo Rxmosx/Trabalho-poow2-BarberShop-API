@@ -134,7 +134,7 @@ public class AgendamentoController {
     @ApiResponse(responseCode = "204", description = "Agendamento concluído")
     @ApiResponse(responseCode = "404", description = "Agendamento não encontrado",
             content = @Content(schema = @Schema(implementation = ErroResponseDTO.class)))
-    @ApiResponse(responseCode = "422", description = "O agendamento não está Confirmado",
+    @ApiResponse(responseCode = "422", description = "O agendamento não está Confirmado ou ainda não começou",
             content = @Content(schema = @Schema(implementation = ErroResponseDTO.class)))
     @PatchMapping("/{uuid}/concluir")
     public ResponseEntity<Void> concluir(@PathVariable UUID uuid) {

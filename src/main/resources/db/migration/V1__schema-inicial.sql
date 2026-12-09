@@ -78,8 +78,8 @@ CREATE UNIQUE INDEX ux_agendamento_uuid ON agendamento (uuid);
 CREATE INDEX idx_agendamento_profissional_horario ON agendamento (id_profissional, horario);
 CREATE INDEX idx_agendamento_cliente ON agendamento (id_cliente);
 
--- Impede, no banco, dois agendamentos ativos no mesmo horario para o mesmo profissional.
+-- Impede, no banco, dois agendamentos confirmados no mesmo horario para o mesmo profissional.
 -- Protege contra a corrida "checa e insere" feita pela aplicacao.
 CREATE UNIQUE INDEX ux_agendamento_profissional_horario_ativo
     ON agendamento (id_profissional, horario)
-    WHERE status <> 'CANCELADO';
+    WHERE status = 'CONFIRMADO';

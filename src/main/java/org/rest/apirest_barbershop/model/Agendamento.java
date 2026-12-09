@@ -77,10 +77,14 @@ public class Agendamento {
         status = StatusAgendamento.CANCELADO;
     }
 
-    public void concluir() {
+    /** Concluir libera o horario, por isso so vale para um atendimento que ja comecou. */
+    public void concluir(LocalDateTime agora) {
         if (status != StatusAgendamento.CONFIRMADO) {
             throw new RegraNegocioException(
                     "Apenas agendamentos confirmados podem ser concluidos (status atual: " + status.getRotulo() + ").");
+        }
+        if (horario.isAfter(agora)) {
+            throw new RegraNegocioException("Não é possível concluir um agendamento que ainda não começou.");
         }
         status = StatusAgendamento.CONCLUIDO;
     }

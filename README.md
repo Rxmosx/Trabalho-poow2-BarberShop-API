@@ -21,8 +21,8 @@ Requisições para teste no Postman, na ordem abaixo. O admin é criado na subid
 | Requisição | Corpo | Esperado |
 |---|---|---|
 | `POST /api/usuarios/login` | `{"email":"<ADMIN_EMAIL>","senha":"<ADMIN_PASSWORD>"}` | 200, com cookie `token` |
-| `POST /api/servicos` | `{"nome":"Corte","descricao":"","valor":45.00,"duracao":30}` | 201 (anote o `idServico`) |
-| `POST /api/profissionais` | `{"nome":"Carlos","descricao":"Barba e cabelo"}` | 201 (anote o `idProfissional`) |
+| `POST /api/servicos` | `{"nome":"Corte","descricao":"","valor":45.00,"duracao":30}` | 201 |
+| `POST /api/profissionais` | `{"nome":"Carlos","descricao":"Barba e cabelo"}` | 201 |
 
 ### Como cliente
 
@@ -30,7 +30,7 @@ Requisições para teste no Postman, na ordem abaixo. O admin é criado na subid
 |---|---|---|
 | `POST /api/usuarios` | `{"nome":"Maria","email":"maria@email.com","senha":"senhaSegura123"}` | 201 |
 | `POST /api/usuarios/login` | `{"email":"maria@email.com","senha":"senhaSegura123"}` | 200, com cookie `token` |
-| `POST /api/agendamentos` | `{"idServico":1,"idProfissional":1,"horario":"2030-01-15T10:00:00"}` | 201 (anote o `uuidAgendamento`) |
+| `POST /api/agendamentos` | `{"idServico":1,"idProfissional":1,"horario":"2030-01-15T10:00:00"}` | 201 |
 | `POST /api/agendamentos` | o mesmo corpo da anterior | 409, horário ocupado |
 | `DELETE /api/agendamentos/{uuid}` | – | 204 |
 | `GET /api/admin/dashboard` | – | 403 |
